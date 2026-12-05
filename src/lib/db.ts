@@ -57,7 +57,7 @@ export async function getSettings(): Promise<AppSettings> {
   if (row?.value) return row.value;
 
   const initial: AppSettings = {
-    studentName: 'Sanvi',
+    studentName: 'Champion',
     studentPinHash: await hashPin(DEFAULT_STUDENT_PIN),
     adminPinHash: await hashPin(DEFAULT_ADMIN_PIN),
     usingDefaultPins: true,

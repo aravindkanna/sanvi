@@ -159,7 +159,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({
 
     await onSaveSettings({
       ...settings,
-      studentName: studentName.trim() || 'Sanvi',
+      studentName: studentName.trim() || 'Champion',
       studentPinHash,
       adminPinHash,
       usingDefaultPins,
@@ -285,7 +285,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setNotice(
-        `Exported Study Pack (${pack.papers.length} papers, ${pack.attempts.length} attempts)! AirDrop or email this file to Sanvi's iPad and import it here.`
+        `Exported Study Pack (${pack.papers.length} papers, ${pack.attempts.length} attempts)! AirDrop or email this file to your child's iPad and import it here.`
       );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Export failed.');
@@ -430,7 +430,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({
           </div>
 
           <p className="text-xs text-slate-500 bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3">
-            <strong>Privacy Guarantee:</strong> Any purchased MTG / SOF / ITO PDFs uploaded here are stored strictly inside this browser&apos;s private <code>IndexedDB</code> storage — never uploaded to public GitHub. Use <strong>Export Family Study Pack</strong> above to copy papers to Sanvi&apos;s iPad.
+            <strong>Privacy Guarantee:</strong> Any purchased MTG / SOF / ITO PDFs uploaded here are stored strictly inside this browser&apos;s private <code>IndexedDB</code> storage — never uploaded to public GitHub. Use <strong>Export Family Study Pack</strong> above to copy papers to your child&apos;s iPad.
           </p>
 
           {/* Paper Metadata */}

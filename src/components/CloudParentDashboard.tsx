@@ -70,7 +70,7 @@ export const CloudParentDashboard: React.FC<CloudParentDashboardProps> = ({
   const [selectedExp, setSelectedExp] = useState<Record<number, string>>({});
 
   // Student form
-  const [kidName, setKidName] = useState('Sanvi');
+  const [kidName, setKidName] = useState('');
   const [kidClass, setKidClass] = useState(5);
   const [kidPin, setKidPin] = useState('2025');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -350,7 +350,7 @@ export const CloudParentDashboard: React.FC<CloudParentDashboardProps> = ({
               <div className="text-xs font-bold uppercase tracking-wider text-indigo-200">
                 Quick 2-Minute Setup
               </div>
-              <h2 className="text-xl font-bold">Create Sanvi&apos;s Student Code &amp; Load Starter Mocks</h2>
+              <h2 className="text-xl font-bold">Create Your Child&apos;s Student Code &amp; Load Starter Mocks</h2>
               <p className="text-xs text-indigo-100 max-w-xl">
                 1) Create a child profile under &ldquo;Kids &amp; iPad Access Codes&rdquo; to get a Family Code + PIN. 2) Load our 4 built-in IMO/NSO mocks or snap photos from a physical workbook!
               </p>
@@ -771,7 +771,7 @@ export const CloudParentDashboard: React.FC<CloudParentDashboardProps> = ({
                   <input
                     type="text"
                     required
-                    placeholder="e.g., Sanvi"
+                    placeholder="e.g., Aarav or Maya"
                     value={kidName}
                     onChange={(e) => setKidName(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm text-slate-900"

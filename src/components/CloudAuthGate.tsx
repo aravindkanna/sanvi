@@ -168,7 +168,7 @@ export const CloudAuthGate: React.FC<CloudAuthGateProps> = ({
               <input
                 type="text"
                 required
-                placeholder="e.g. SANVI-4821"
+                placeholder="e.g. MAYA-4821"
                 value={familyCode}
                 onChange={(e) => setFamilyCode(e.target.value.toUpperCase())}
                 className="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 font-mono-tabular text-base font-bold uppercase tracking-wider text-slate-900 focus:border-indigo-500 outline-none"
