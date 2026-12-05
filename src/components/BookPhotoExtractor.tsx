@@ -1,21 +1,27 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Camera,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Copy,
   ExternalLink,
-  ImagePlus,
+  FileUp,
   KeyRound,
   Sparkles,
   Trash2,
 } from 'lucide-react';
 import {
+  estimateQuestionsPayloadBytes,
   extractAnswerKeyFromPhoto,
   extractQuestionsFromBookPhotos,
   MANUAL_EXTRACTOR_PROMPT,
   parseManualExtractedJson,
 } from '../lib/geminiExtractor';
+import {
+  extractQuestionsFromDigitalPdf,
+  renderPdfPagesToImages,
+} from '../lib/pdfQuestionExtractor';
 import type { OptionChoice, StructuredQuestion } from '../types/olympiad';
 
 interface BookPhotoExtractorProps {
@@ -43,48 +49,127 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
   onError,
 }) => {
   const [keyInput, setKeyInput] = useState(geminiApiKey);
-  const [showGuide, setShowGuide] = useState(!geminiApiKey);
+  const [showKeyPanel, setShowKeyPanel] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const [progressText, setProgressText] = useState('');
   const [showManualJson, setShowManualJson] = useState(false);
   const [manualJson, setManualJson] = useState('');
   const [copiedPrompt, setCopiedPrompt] = useState(false);
 
+  // Sync async-loaded Gemini key from Firestore cleanly without losing edits
+  useEffect(() => {
+    if (geminiApiKey && !keyInput) {
+      setKeyInput(geminiApiKey);
+    }
+  }, [geminiApiKey, keyInput]);
+
+  const activeKey = (keyInput || geminiApiKey).trim();
+  const hasSavedKey = Boolean(geminiApiKey.trim());
+
   const handleSaveKey = async () => {
-    await onSaveGeminiKey(keyInput.trim());
-    onNotice('Gemini API key saved privately (never visible to students!).');
+    const trimmed = keyInput.trim();
+    if (!trimmed) {
+      onError('Paste your Google AI Studio Gemini key first.');
+      return;
+    }
+    await onSaveGeminiKey(trimmed);
+    setShowKeyPanel(false);
+    setShowGuide(false);
+    onNotice('Gemini API key saved privately (your child can never see it!).');
   };
 
-  const handleBookPhotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const mergeQuestions = (incoming: StructuredQuestion[]) => {
+    const merged = new Map<number, StructuredQuestion>();
+    for (const q of questions) merged.set(q.q, q);
+    for (const q of incoming) merged.set(q.q, q);
+    return Array.from(merged.values()).sort((a, b) => a.q - b.q);
+  };
+
+  /**
+   * Unified uploader: handles BOTH digital/scanned PDFs AND book page photos!
+   * - Digital text PDFs extract 100% locally in ~1 second with ZERO API key!
+   * - Scanned PDFs & book photos use Gemini 2.5 Flash Vision + auto diagram cropping.
+   */
+  const handleFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
     if (!files.length) return;
-    if (!keyInput.trim()) {
-      onError('Paste & save your free Gemini API key above first (takes 60 seconds).');
-      setShowGuide(true);
-      return;
-    }
+
+    const pdfFiles = files.filter(
+      (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+    );
+    const imageFiles = files.filter((f) => !pdfFiles.includes(f));
 
     setExtracting(true);
-    setProgressText(`Starting scan of ${files.length} book page(s)…`);
     try {
-      const extracted = await extractQuestionsFromBookPhotos(
-        files,
-        keyInput.trim(),
-        (done, total, msg) => setProgressText(`${msg} (${done}/${total})`)
-      );
-      // Merge with any already extracted questions by question number
-      const merged = new Map<number, StructuredQuestion>();
-      for (const q of questions) merged.set(q.q, q);
-      for (const q of extracted) merged.set(q.q, q);
-      const list = Array.from(merged.values()).sort((a, b) => a.q - b.q);
-      onQuestionsChange(list);
-      const diagramCount = list.filter((q) => q.diagramDataUrl).length;
-      onNotice(
-        `Extracted ${extracted.length} questions (${list.length} total, ${diagramCount} auto-cropped diagrams)! Review below and save.`
-      );
+      let extractedAll: StructuredQuestion[] = [];
+      const scannedImages: File[] = [...imageFiles];
+
+      // Step 1: Try instant zero-key local text extraction for any uploaded PDFs
+      for (const pdfFile of pdfFiles) {
+        setProgressText(`Reading PDF "${pdfFile.name}" locally (no API key needed)…`);
+        const { questions: digitalQs, pageCount } = await extractQuestionsFromDigitalPdf(pdfFile);
+        if (digitalQs.length >= 5) {
+          extractedAll = [...extractedAll, ...digitalQs];
+        } else {
+          // Scanned image PDF -> render pages to JPEG for Gemini Vision
+          if (!activeKey) {
+            setShowKeyPanel(true);
+            setShowGuide(true);
+            throw new Error(
+              `"${pdfFile.name}" (${pageCount} pages) is a scanned image PDF. Save your free 60-second Gemini API key below so AI can read it & crop diagrams!`
+            );
+          }
+          setProgressText(`Rendering ${pageCount} scanned PDF pages to images…`);
+          const rendered = await renderPdfPagesToImages(pdfFile, (done, total) =>
+            setProgressText(`Preparing scanned PDF page ${done}/${total}…`)
+          );
+          scannedImages.push(...rendered);
+        }
+      }
+
+      // Step 2: Run Gemini Vision on phone photos or scanned PDF pages
+      if (scannedImages.length > 0) {
+        if (!activeKey) {
+          setShowKeyPanel(true);
+          setShowGuide(true);
+          throw new Error(
+            'To scan workbook photos, paste & save your free Google Gemini key below (takes 60 seconds, no credit card).'
+          );
+        }
+        setProgressText(`Scanning ${scannedImages.length} page photo(s) with Gemini Vision…`);
+        const aiQs = await extractQuestionsFromBookPhotos(
+          scannedImages,
+          activeKey,
+          (done, total, msg) => setProgressText(`${msg} (${done}/${total})`)
+        );
+        extractedAll = [...extractedAll, ...aiQs];
+      }
+
+      const combined = mergeQuestions(extractedAll);
+      if (combined.length === 0) {
+        throw new Error(
+          'No multiple-choice questions were detected. Try a clearer photo or paste JSON below.'
+        );
+      }
+
+      const bytes = estimateQuestionsPayloadBytes(combined);
+      if (bytes > 850_000) {
+        onNotice(
+          `Extracted ${combined.length} questions! Tip: drop a couple of unused diagram images if saving takes long.`
+        );
+      } else {
+        const diagramCount = combined.filter((q) => q.diagramDataUrl).length;
+        onNotice(
+          `Extracted ${extractedAll.length} questions (${combined.length} total${
+            diagramCount ? `, ${diagramCount} auto-cropped diagrams` : ''
+          })! Quick-check below, then go to Step 3.`
+        );
+      }
+      onQuestionsChange(combined);
     } catch (err) {
-      onError(err instanceof Error ? err.message : 'Book photo extraction failed.');
+      onError(err instanceof Error ? err.message : 'File extraction failed.');
     } finally {
       setExtracting(false);
       setProgressText('');
@@ -95,20 +180,22 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!keyInput.trim()) {
-      onError('Save your free Gemini API key first to scan the answer key page.');
+    if (!activeKey) {
+      setShowKeyPanel(true);
+      setShowGuide(true);
+      onError('Save your free Gemini API key first to scan an answer key photo.');
       return;
     }
 
     setExtracting(true);
-    setProgressText('Reading answer key page from book photo…');
+    setProgressText('Reading answer key page from photo…');
     try {
-      const res = await extractAnswerKeyFromPhoto(file, keyInput.trim(), questionCount);
+      const res = await extractAnswerKeyFromPhoto(file, activeKey, questionCount);
       onAnswerKeyExtracted(res.answerKey, res.explanations);
       onNotice(
-        `Extracted ${Object.keys(res.answerKey).length} answer keys and ${
+        `Read ${Object.keys(res.answerKey).length} answer keys and ${
           Object.keys(res.explanations).length
-        } explanations from photo!`
+        } explanations from your photo!`
       );
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Answer key photo scan failed.');
@@ -132,7 +219,7 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
     try {
       const parsed = parseManualExtractedJson(manualJson);
       if (parsed.length === 0) throw new Error('No questions found in pasted JSON.');
-      onQuestionsChange(parsed);
+      onQuestionsChange(mergeQuestions(parsed));
       setManualJson('');
       setShowManualJson(false);
       onNotice(`Imported ${parsed.length} interactive questions from JSON!`);
@@ -142,158 +229,194 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
   };
 
   return (
-    <div className="rounded-3xl bg-gradient-to-br from-indigo-50/90 to-violet-50/70 border-2 border-indigo-200 p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-indigo-600" />
+    <div className="space-y-4">
+      {/* Primary Dropzone Card: Supports BOTH PDFs (Free Zero-Key) & Book Photos (Gemini Vision) */}
+      <div className="rounded-3xl bg-gradient-to-br from-indigo-50 to-violet-50/70 border-2 border-dashed border-indigo-300 p-6 text-center space-y-3">
+        <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-sm">
+          <FileUp className="w-6 h-6" />
+        </div>
+        <div className="space-y-1">
           <h3 className="text-base font-bold text-slate-900">
-            Scan Physical Workbook Pages → Interactive Questions + Cropped Diagrams
+            Upload a PDF Paper or Snap Workbook Pages
           </h3>
+          <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+            <strong>Digital PDFs</strong> extract instantly with <em>no API key</em>.{' '}
+            <strong>Book photos / scanned PDFs</strong> use your free Gemini key to read text &amp;
+            auto-crop diagrams!
+          </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowGuide((v) => !v)}
-          className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 hover:underline cursor-pointer"
-        >
-          How to get a free Gemini Key (60 sec)
-          {showGuide ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-        </button>
-      </div>
 
-      {/* Friendly 3-Step Parent Guide */}
-      {showGuide && (
-        <div className="rounded-2xl bg-white border border-indigo-200 p-4 text-xs text-slate-700 space-y-2">
-          <div className="font-bold text-indigo-900">
-            Free Parent Setup Guide (No credit card required · Takes 60 seconds):
+        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <label className="btn-3d inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 border-b-4 border-indigo-800 text-white text-xs sm:text-sm font-bold cursor-pointer hover:bg-indigo-700">
+            <Sparkles className="w-4 h-4" />
+            Choose PDF or Book Photos
+            <input
+              type="file"
+              accept="image/*,application/pdf,.pdf"
+              multiple
+              disabled={extracting}
+              className="hidden"
+              onChange={(e) => void handleFilesSelected(e)}
+            />
+          </label>
+
+          <label className="btn-3d inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-600 border-b-4 border-emerald-800 text-white text-xs font-bold cursor-pointer hover:bg-emerald-700">
+            <Camera className="w-4 h-4" />
+            Snap Answer Key Photo
+            <input
+              type="file"
+              accept="image/*"
+              disabled={extracting}
+              className="hidden"
+              onChange={(e) => void handleAnswerKeyPhoto(e)}
+            />
+          </label>
+        </div>
+
+        {extracting && (
+          <div className="rounded-2xl bg-white border border-indigo-200 px-4 py-3 text-xs font-bold text-indigo-700 animate-pulse">
+            ✨ {progressText}
           </div>
-          <ol className="list-decimal pl-5 space-y-1.5 leading-relaxed">
-            <li>
-              Sign in with any Google account at{' '}
-              <a
-                href="https://aistudio.google.com/apikey"
-                target="_blank"
-                rel="noreferrer"
-                className="text-indigo-600 font-bold underline inline-flex items-center gap-0.5"
-              >
-                aistudio.google.com/apikey <ExternalLink className="w-3 h-3" />
-              </a>
-              .
-            </li>
-            <li>
-              Click <strong>&ldquo;Create API key&rdquo;</strong> and copy the key (starts with{' '}
-              <code className="bg-slate-100 px-1 rounded">AIza...</code>).
-            </li>
-            <li>
-              Paste it below and click <strong>Save Key</strong>. Your key is stored strictly in your
-              private parent vault—your child can never see it!
-            </li>
-          </ol>
-        </div>
-      )}
-
-      {/* Gemini API Key Input */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex-1 min-w-[240px] relative">
-          <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="password"
-            placeholder="Paste your free Google AI Studio Gemini API Key (AIza...)"
-            value={keyInput}
-            onChange={(e) => setKeyInput(e.target.value)}
-            className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border-2 border-indigo-200 text-xs font-mono-tabular text-slate-900 focus:border-indigo-500 outline-none"
-          />
-        </div>
-        <button
-          type="button"
-          onClick={() => void handleSaveKey()}
-          className="btn-3d px-4 py-2.5 rounded-xl bg-indigo-600 border-b-4 border-indigo-800 text-white text-xs font-bold cursor-pointer"
-        >
-          Save Key
-        </button>
+        )}
       </div>
 
-      {/* Action Buttons: Snap Book Pages + Snap Answer Key */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <label className="btn-3d inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-violet-600 border-b-4 border-violet-800 text-white text-xs font-bold cursor-pointer hover:bg-violet-700">
-          <ImagePlus className="w-4 h-4" />
-          Upload / Snap Book Pages (Multi-Photo)
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            disabled={extracting}
-            className="hidden"
-            onChange={(e) => void handleBookPhotos(e)}
-          />
-        </label>
+      {/* Compact Gemini Key Status Bar + Optional Paste JSON */}
+      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold">
+            {hasSavedKey ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Free Gemini Photo Key Saved
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-slate-600">
+                <KeyRound className="w-3.5 h-3.5 text-indigo-600" />
+                Scanning physical book photos? Connect your free Gemini key
+              </span>
+            )}
+          </div>
 
-        <label className="btn-3d inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 border-b-4 border-emerald-800 text-white text-xs font-bold cursor-pointer hover:bg-emerald-700">
-          <Camera className="w-4 h-4" />
-          Snap Answer Key Page
-          <input
-            type="file"
-            accept="image/*"
-            disabled={extracting}
-            className="hidden"
-            onChange={(e) => void handleAnswerKeyPhoto(e)}
-          />
-        </label>
-
-        <button
-          type="button"
-          onClick={() => setShowManualJson((v) => !v)}
-          className="px-3.5 py-2.5 rounded-2xl bg-white border-2 border-indigo-200 text-xs font-bold text-slate-700 hover:bg-indigo-50 cursor-pointer"
-        >
-          No API Key? Paste JSON from Gemini Chat
-        </button>
-      </div>
-
-      {extracting && (
-        <div className="rounded-2xl bg-white border border-indigo-200 px-4 py-3 text-xs font-bold text-indigo-700 animate-pulse">
-          ✨ {progressText}
-        </div>
-      )}
-
-      {/* Manual Free ChatGPT / Gemini Web Fallback */}
-      {showManualJson && (
-        <div className="rounded-2xl bg-white border border-indigo-200 p-4 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-700">
-              1. Copy this prompt into Gemini/ChatGPT with your book photos → 2. Paste the JSON below:
-            </span>
+          <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => void handleCopyPrompt()}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-indigo-100 text-indigo-800 text-xs font-bold cursor-pointer"
+              onClick={() => setShowKeyPanel((v) => !v)}
+              className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 hover:underline cursor-pointer"
             >
-              <Copy className="w-3.5 h-3.5" />
-              {copiedPrompt ? 'Prompt Copied!' : 'Copy Extractor Prompt'}
+              {hasSavedKey ? 'Update Key' : 'Set Up Key (60s)'}
+              {showKeyPanel ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowManualJson((v) => !v)}
+              className="text-xs font-bold text-slate-500 hover:text-indigo-700 cursor-pointer"
+            >
+              Paste JSON instead
             </button>
           </div>
-          <textarea
-            rows={4}
-            placeholder='[{"q": 1, "prompt": "...", "options": ["...", "...", "...", "..."]}]'
-            value={manualJson}
-            onChange={(e) => setManualJson(e.target.value)}
-            className="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-mono-tabular"
-          />
-          <button
-            type="button"
-            onClick={handleImportManualJson}
-            className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer"
-          >
-            Import Questions JSON
-          </button>
         </div>
-      )}
+
+        {showKeyPanel && (
+          <div className="space-y-3 pt-2 border-t border-slate-200">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex-1 min-w-[220px] relative">
+                <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="password"
+                  placeholder="Paste your free Google AI Studio key (AIza...)"
+                  value={keyInput}
+                  onChange={(e) => setKeyInput(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border-2 border-indigo-200 text-xs font-mono-tabular text-slate-900 focus:border-indigo-500 outline-none"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleSaveKey()}
+                className="btn-3d px-4 py-2.5 rounded-xl bg-indigo-600 border-b-4 border-indigo-800 text-white text-xs font-bold cursor-pointer"
+              >
+                Save Key
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowGuide((v) => !v)}
+              className="text-xs font-bold text-indigo-700 hover:underline cursor-pointer"
+            >
+              {showGuide ? 'Hide 3-step instructions' : 'How to get a free Gemini key in 60 seconds →'}
+            </button>
+
+            {showGuide && (
+              <div className="rounded-xl bg-white border border-indigo-100 p-3.5 text-xs text-slate-700 space-y-1.5">
+                <ol className="list-decimal pl-5 space-y-1 leading-relaxed">
+                  <li>
+                    Open{' '}
+                    <a
+                      href="https://aistudio.google.com/apikey"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-indigo-600 font-bold underline inline-flex items-center gap-0.5"
+                    >
+                      aistudio.google.com/apikey <ExternalLink className="w-3 h-3" />
+                    </a>{' '}
+                    with any Google account (no credit card needed).
+                  </li>
+                  <li>
+                    Click <strong>Create API key</strong> and copy it (starts with{' '}
+                    <code className="bg-slate-100 px-1 rounded">AIza...</code>).
+                  </li>
+                  <li>
+                    Paste it above and click <strong>Save Key</strong>. Stored privately—your child
+                    can never see it.
+                  </li>
+                </ol>
+              </div>
+            )}
+          </div>
+        )}
+
+        {showManualJson && (
+          <div className="space-y-2.5 pt-2 border-t border-slate-200">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-700">
+                1. Copy prompt into free Gemini/ChatGPT with photos → 2. Paste JSON here:
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleCopyPrompt()}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-indigo-100 text-indigo-800 text-xs font-bold cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                {copiedPrompt ? 'Copied!' : 'Copy Prompt'}
+              </button>
+            </div>
+            <textarea
+              rows={3}
+              placeholder='[{"q": 1, "prompt": "...", "options": ["...", "...", "...", "..."]}]'
+              value={manualJson}
+              onChange={(e) => setManualJson(e.target.value)}
+              className="w-full p-2.5 rounded-xl bg-white border border-slate-300 text-xs font-mono-tabular"
+            />
+            <button
+              type="button"
+              onClick={handleImportManualJson}
+              className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer"
+            >
+              Import Questions JSON
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Extracted Questions Preview & Quick Edit */}
       {questions.length > 0 && (
-        <div className="rounded-2xl bg-white border border-indigo-200 p-4 space-y-3">
+        <div className="rounded-2xl bg-white border-2 border-emerald-200 p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-emerald-700">
-              ✓ {questions.length} Interactive Questions Ready (
-              {questions.filter((q) => q.diagramDataUrl).length} with cropped diagrams)
+            <span className="text-xs sm:text-sm font-bold text-emerald-700">
+              ✓ {questions.length} Interactive Questions Ready
+              {questions.some((q) => q.diagramDataUrl)
+                ? ` (${questions.filter((q) => q.diagramDataUrl).length} with diagrams)`
+                : ''}
             </span>
             <button
               type="button"
@@ -301,7 +424,7 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
               className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:underline cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              Clear Extracted Questions
+              Clear All
             </button>
           </div>
 
@@ -318,9 +441,7 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
                     </span>
                     <button
                       type="button"
-                      onClick={() =>
-                        onQuestionsChange(questions.filter((_, i) => i !== idx))
-                      }
+                      onClick={() => onQuestionsChange(questions.filter((_, i) => i !== idx))}
                       className="text-[11px] font-bold text-slate-400 hover:text-rose-600 cursor-pointer"
                     >
                       Remove
@@ -344,12 +465,7 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
                         value={optText}
                         onChange={(e) => {
                           const next = [...questions];
-                          const nextOpts = [...item.options] as [
-                            string,
-                            string,
-                            string,
-                            string,
-                          ];
+                          const nextOpts = [...item.options] as [string, string, string, string];
                           nextOpts[oi] = e.target.value;
                           next[idx] = { ...item, options: nextOpts };
                           onQuestionsChange(next);
@@ -387,4 +503,3 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
     </div>
   );
 };
-

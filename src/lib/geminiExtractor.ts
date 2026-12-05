@@ -124,6 +124,33 @@ function stripJsonFences(text: string): string {
     .trim();
 }
 
+function parseQuestionNumber(raw: unknown): number {
+  if (typeof raw === 'number' && Number.isInteger(raw)) return raw;
+  const cleaned = String(raw ?? '').trim().replace(/^Q\.?\s*/i, '').replace(/\.$/, '');
+  const n = Number(cleaned);
+  return Number.isInteger(n) ? n : NaN;
+}
+
+function cleanOptionText(raw: unknown, fallback: string): string {
+  const s = String(raw ?? '')
+    .trim()
+    .replace(/^(?:\([A-Da-d]\)|[A-Da-d][).:\-])\s*/, '')
+    .trim();
+  return s || fallback;
+}
+
+/**
+ * Ensures extracted questions + inline diagram data URLs stay comfortably under
+ * Firestore's 1 MiB document size limit (~780 KB budget).
+ */
+export function estimateQuestionsPayloadBytes(questions: StructuredQuestion[]): number {
+  return new TextEncoder().encode(JSON.stringify(questions)).length;
+}
+
+async function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function callGeminiVision(
   apiKey: string,
   base64Jpeg: string,
@@ -133,36 +160,49 @@ async function callGeminiVision(
     apiKey.trim()
   )}`;
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [
-        {
-          parts: [
-            { text: prompt },
-            { inline_data: { mime_type: 'image/jpeg', data: base64Jpeg } },
-          ],
+  let lastError = 'Gemini request failed.';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: 'image/jpeg', data: base64Jpeg } },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json',
         },
-      ],
-      generationConfig: {
-        temperature: 0.1,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+      }),
+    });
 
-  if (!res.ok) {
+    if (res.ok) {
+      const data = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Gemini returned an empty response.');
+      return stripJsonFences(text);
+    }
+
     const errText = await res.text().catch(() => '');
-    throw new Error(`Gemini API error (${res.status}): ${errText.slice(0, 180) || res.statusText}`);
+    if (res.status === 400 && errText.toLowerCase().includes('api key')) {
+      throw new Error('Your Gemini API key looks invalid. Please double-check and save it again.');
+    }
+    if ((res.status === 429 || res.status === 503) && attempt < 2) {
+      await sleep(2500 * (attempt + 1));
+      continue;
+    }
+    lastError = `Gemini API error (${res.status}): ${errText.slice(0, 180) || res.statusText}`;
+    break;
   }
 
-  const data = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error('Gemini returned an empty response.');
-  return stripJsonFences(text);
+  throw new Error(lastError);
 }
 
 export async function extractQuestionsFromBookPhotos(
@@ -192,13 +232,13 @@ export async function extractQuestionsFromBookPhotos(
     }
 
     for (const item of parsed) {
-      const qNum = Number(item.q);
+      const qNum = parseQuestionNumber(item.q);
       if (!Number.isInteger(qNum) || qNum < 1 || qNum > 50) continue;
       const opts: [string, string, string, string] = [
-        String(item.options?.[0] ?? 'Option A').trim(),
-        String(item.options?.[1] ?? 'Option B').trim(),
-        String(item.options?.[2] ?? 'Option C').trim(),
-        String(item.options?.[3] ?? 'Option D').trim(),
+        cleanOptionText(item.options?.[0], 'Option A'),
+        cleanOptionText(item.options?.[1], 'Option B'),
+        cleanOptionText(item.options?.[2], 'Option C'),
+        cleanOptionText(item.options?.[3], 'Option D'),
       ];
       let diagramDataUrl: string | undefined;
       if (Array.isArray(item.diagramBox) && item.diagramBox.length === 4) {
@@ -273,21 +313,21 @@ export function parseManualExtractedJson(raw: string): StructuredQuestion[] {
   const cleaned = stripJsonFences(raw);
   const obj = JSON.parse(cleaned);
   const arr = Array.isArray(obj) ? obj : Array.isArray(obj.questions) ? obj.questions : [];
-  const list: StructuredQuestion[] = [];
+  const byQ = new Map<number, StructuredQuestion>();
   for (const item of arr) {
-    const q = Number(item.q);
+    const q = parseQuestionNumber(item.q);
     if (!Number.isInteger(q) || q < 1 || q > 50) continue;
-    list.push({
+    byQ.set(q, {
       q,
       prompt: String(item.prompt || '').trim(),
       options: [
-        String(item.options?.[0] ?? 'Option A').trim(),
-        String(item.options?.[1] ?? 'Option B').trim(),
-        String(item.options?.[2] ?? 'Option C').trim(),
-        String(item.options?.[3] ?? 'Option D').trim(),
+        cleanOptionText(item.options?.[0], 'Option A'),
+        cleanOptionText(item.options?.[1], 'Option B'),
+        cleanOptionText(item.options?.[2], 'Option C'),
+        cleanOptionText(item.options?.[3], 'Option D'),
       ],
     });
   }
-  return list.sort((a, b) => a.q - b.q);
+  return Array.from(byQ.values()).sort((a, b) => a.q - b.q);
 }
 

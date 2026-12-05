@@ -17,8 +17,8 @@ export function parseBulkAnswerKey(
   const cleaned = raw.trim();
   if (!cleaned) return result;
 
-  // Try numbered format first: 1.A, 1) A, 1: A, Q1-A, 1 A
-  const numberedRegex = /(?:Q\s*)?(\d{1,2})\s*[.):\-–\s]\s*([A-Da-d])\b/g;
+  // Try numbered format first: 1.A, 1.(A), 1) A, 1: (A), Q1-A, 1 A
+  const numberedRegex = /(?:Q\s*)?(\d{1,2})\s*[.):\-–\s]+\s*\(?([A-Da-d])\)?(?![A-Za-z])/g;
   let match: RegExpExecArray | null;
   let numberedCount = 0;
 
@@ -35,9 +35,11 @@ export function parseBulkAnswerKey(
     return result;
   }
 
-  // Fallback: sequential list of A/B/C/D tokens ("A C B D..." or "ACBD...")
+  // Fallback: strip common header words like "ANSWER KEY" before sequential token parsing
+  const strippedHeaders = cleaned
+    .replace(/\b(?:ANSWER\s*KEY|SOLUTIONS?|HINTS?|SECTION|ACHIEVERS?)\b/gi, ' ');
   const sequential: Record<number, OptionChoice> = {};
-  const tokens = cleaned
+  const tokens = strippedHeaders
     .toUpperCase()
     .replace(/[^A-D\s,;|\n\r]/g, ' ')
     .split(/[\s,;|\n\r]+/)

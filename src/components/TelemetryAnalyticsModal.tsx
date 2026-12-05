@@ -142,6 +142,13 @@ export const TelemetryAnalyticsModal: React.FC<TelemetryAnalyticsModalProps> = (
 
         {/* Scrollable Analytics Body */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1">
+          {Object.keys(answerKey).length === 0 && (
+            <div className="rounded-2xl bg-amber-50 border-2 border-amber-200 px-4 py-3 text-xs sm:text-sm font-bold text-amber-900">
+              ⚠ No answer key was saved for this paper yet—so scores show 0. Go to Test Library →
+              Edit this paper → Step 3 to paste or snap the answer key!
+            </div>
+          )}
+
           {/* Top KPI Row */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 text-center">
