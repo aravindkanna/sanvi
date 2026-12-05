@@ -155,3 +155,4 @@ export const PinGate: React.FC<PinGateProps> = ({ settings, onUnlock }) => {
     </div>
   );
 };
+

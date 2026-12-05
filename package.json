@@ -11,6 +11,7 @@
     "test:omr": "tsx scripts/testOmr.ts"
   },
   "dependencies": {
+    "firebase": "^13.4.0",
     "lucide-react": "^0.511.0",
     "pdfjs-dist": "^5.2.133",
     "react": "^19.1.0",

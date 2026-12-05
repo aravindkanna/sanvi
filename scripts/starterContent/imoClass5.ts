@@ -364,3 +364,4 @@ export const IMO_CLASS_5_QUESTIONS: StarterQuestion[] = [
     explanation: 'Count by size: nine 1x1 squares + four 2x2 squares + one 3x3 square = 9 + 4 + 1 = 14 squares.',
   },
 ];
+

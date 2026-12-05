@@ -73,3 +73,4 @@ export function loadSession(): UserRole | null {
 export function clearSession(): void {
   localStorage.removeItem(SESSION_KEY);
 }
+

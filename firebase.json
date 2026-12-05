@@ -1,0 +1,22 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "anonymous": true,
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Olympiad Prep Studio",
+        "supportEmail": "aravindreddy255@gmail.com",
+        "authorizedRedirectUris": [
+          "https://olympiad-prep-studio-2026.firebaseapp.com/__/auth/handler",
+          "https://aravindkanna.github.io/sanvi/",
+          "http://localhost:5173"
+        ]
+      }
+    }
+  }
+}
+

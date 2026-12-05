@@ -131,3 +131,4 @@ export function getRowPaperSamples(question: number): Array<{ u: number; v: numb
     { u: midU + 0.03, v: belowV },
   ];
 }
+

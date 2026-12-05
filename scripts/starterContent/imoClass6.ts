@@ -364,3 +364,4 @@ export const IMO_CLASS_6_QUESTIONS: StarterQuestion[] = [
     explanation: 'LCM(12, 15, 20) = 60. Adding the common remainder 5 gives 60 + 5 = 65.',
   },
 ];
+

@@ -18,8 +18,15 @@ import { getPaperPdfBytes } from '../lib/db';
 import { formatDuration } from '../lib/grading';
 import { OMR_OPTIONS } from '../lib/omrLayout';
 import { examSounds } from '../lib/sound';
-import type { AnswerValue, EntryMethod, OptionChoice, PaperRecord } from '../types/olympiad';
+import type {
+  AnswerValue,
+  EntryMethod,
+  ExamTelemetry,
+  OptionChoice,
+  PaperRecord,
+} from '../types/olympiad';
 import { ConfirmModal } from './ConfirmModal';
+import { InteractiveExamView } from './InteractiveExamView';
 import { OllieOwl } from './OllieOwl';
 import { OmrGradeModal } from './OmrGradeModal';
 import { PdfCanvasViewer } from './PdfCanvasViewer';
@@ -32,7 +39,8 @@ interface ExamRoomProps {
   onCompleteAttempt: (
     answers: Record<number, AnswerValue>,
     elapsedSeconds: number,
-    entryMethod: EntryMethod
+    entryMethod: EntryMethod,
+    telemetry?: ExamTelemetry
   ) => void;
 }
 
@@ -47,7 +55,8 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
   const maxMarks = getMaxMarks(paper.sections);
   const totalDurationSeconds = paper.durationMinutes * 60;
 
-  const [phase, setPhase] = useState<'briefing' | 'active'>('briefing');
+  const [phase, setPhase] = useState<'briefing' | 'active' | 'interactive'>('briefing');
+  const hasInteractiveQuestions = Boolean(paper.questions && paper.questions.length > 0);
   const [strictMode, setStrictMode] = useState(false);
   const [chimeEnabled, setChimeEnabled] = useState(true);
   const [showDigitalSheet, setShowDigitalSheet] = useState(false);
@@ -155,6 +164,20 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
   };
 
   const digitalFilledCount = Object.values(digitalAnswers).filter(Boolean).length;
+
+  if (phase === 'interactive' && hasInteractiveQuestions) {
+    return (
+      <InteractiveExamView
+        paper={paper}
+        studentName={studentName}
+        chimeEnabled={chimeEnabled}
+        onExit={() => setPhase('briefing')}
+        onSubmit={(ans, elapsed, telemetry) =>
+          onCompleteAttempt(ans, elapsed, 'digital_exam', telemetry)
+        }
+      />
+    );
+  }
 
   // PRE-EXAM BRIEFING SCREEN
   if (phase === 'briefing') {
@@ -265,13 +288,28 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
 
               {/* Primary CTAs */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
+                {hasInteractiveQuestions && (
+                  <button
+                    type="button"
+                    onClick={() => setPhase('interactive')}
+                    className="btn-3d inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-indigo-600 border-b-4 border-indigo-800 text-white text-base font-bold hover:bg-indigo-700 cursor-pointer"
+                  >
+                    <Sparkles className="w-5 h-5" />
+                    Start Interactive Exam
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => setPhase('active')}
-                  className="btn-3d inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-indigo-600 border-b-4 border-indigo-800 text-white text-base font-bold hover:bg-indigo-700 cursor-pointer"
+                  className={`btn-3d inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl border-b-4 text-sm font-bold cursor-pointer ${
+                    hasInteractiveQuestions
+                      ? 'bg-violet-50 border-2 border-violet-200 text-violet-800 hover:bg-violet-100'
+                      : 'bg-indigo-600 border-indigo-800 text-white hover:bg-indigo-700'
+                  }`}
                 >
-                  <Sparkles className="w-5 h-5" />
-                  Start Exam Now
+                  <Sparkles className="w-4 h-4" />
+                  PDF Booklet + Physical OMR Mode
                 </button>
 
                 <button
@@ -537,3 +575,4 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
     </div>
   );
 };
+

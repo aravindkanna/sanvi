@@ -1,12 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { CloudAuthGate } from './components/CloudAuthGate';
+import { CloudParentDashboard } from './components/CloudParentDashboard';
+import { CloudStudentHub } from './components/CloudStudentHub';
 import { Dashboard } from './components/Dashboard';
 import { ExamRoom } from './components/ExamRoom';
 import { OllieOwl } from './components/OllieOwl';
 import { ParentPortal } from './components/ParentPortal';
-import { PinGate } from './components/PinGate';
 import { PrintableOmr } from './components/PrintableOmr';
 import { ResultReport } from './components/ResultReport';
 import { clearSession, loadSession, saveSession } from './lib/auth';
+import {
+  loadLocalCloudStudentSession,
+  signOutCloud,
+} from './lib/cloudStore';
 import {
   deleteAttempt,
   deletePaper,
@@ -18,12 +25,15 @@ import {
   savePaper,
   saveSettings,
 } from './lib/db';
+import { auth } from './lib/firebase';
 import { gradeAttempt } from './lib/grading';
 import type {
   AnswerValue,
   AppSettings,
   AttemptRecord,
+  CloudStudentSession,
   EntryMethod,
+  ExamTelemetry,
   PaperRecord,
   UserRole,
 } from './types/olympiad';
@@ -38,12 +48,19 @@ type ViewState =
 export const App: React.FC = () => {
   const [booting, setBooting] = useState(true);
   const [settings, setSettings] = useState<AppSettings | null>(null);
-  const [role, setRole] = useState<UserRole | null>(null);
+
+  // Cloud auth state (Firebase Auth)
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [cloudStudentSession, setCloudStudentSession] =
+    useState<CloudStudentSession | null>(null);
+
+  // Local offline fallback state
+  const [localRole, setLocalRole] = useState<UserRole | null>(null);
   const [papers, setPapers] = useState<PaperRecord[]>([]);
   const [attempts, setAttempts] = useState<AttemptRecord[]>([]);
   const [view, setView] = useState<ViewState>({ kind: 'dashboard' });
 
-  const refreshData = useCallback(async () => {
+  const refreshLocalData = useCallback(async () => {
     const [nextSettings, nextPapers, nextAttempts] = await Promise.all([
       getSettings(),
       listPapers(),
@@ -56,36 +73,55 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     let active = true;
+    const unsubAuth = onAuthStateChanged(auth, (fbUser) => {
+      if (!active) return;
+      setFirebaseUser(fbUser);
+      if (fbUser && fbUser.isAnonymous) {
+        setCloudStudentSession(loadLocalCloudStudentSession());
+      } else {
+        setCloudStudentSession(null);
+      }
+    });
+
     (async () => {
       await ensureStarterPapersSeeded();
-      await refreshData();
+      await refreshLocalData();
       if (active) {
-        setRole(loadSession());
+        setLocalRole(loadSession());
         setBooting(false);
       }
     })();
+
     return () => {
       active = false;
+      unsubAuth();
     };
-  }, [refreshData]);
+  }, [refreshLocalData]);
 
-  const handleUnlock = (unlockedRole: UserRole) => {
+  const handleLocalUnlock = (unlockedRole: UserRole) => {
     saveSession(unlockedRole);
-    setRole(unlockedRole);
+    setLocalRole(unlockedRole);
     setView({ kind: 'dashboard' });
   };
 
-  const handleLogout = () => {
+  const handleLocalLogout = () => {
     clearSession();
-    setRole(null);
+    setLocalRole(null);
     setView({ kind: 'dashboard' });
   };
 
-  const handleCompleteAttempt = async (
+  const handleCloudSignOut = async () => {
+    await signOutCloud();
+    setFirebaseUser(null);
+    setCloudStudentSession(null);
+  };
+
+  const handleCompleteLocalAttempt = async (
     paper: PaperRecord,
     answers: Record<number, AnswerValue>,
     elapsedSeconds: number,
-    entryMethod: EntryMethod
+    entryMethod: EntryMethod,
+    telemetry?: ExamTelemetry
   ) => {
     const prior = attempts.filter((a) => a.paperId === paper.id);
     const nextAttemptNum =
@@ -98,12 +134,13 @@ export const App: React.FC = () => {
       entryMethod,
       attemptNumber: nextAttemptNum,
     });
+    if (telemetry) graded.telemetry = telemetry;
     await saveAttempt(graded);
-    await refreshData();
+    await refreshLocalData();
     setView({ kind: 'result', paperId: paper.id, attemptId: graded.id });
   };
 
-  const handleDeleteAttempt = async (attemptId: string) => {
+  const handleDeleteLocalAttempt = async (attemptId: string) => {
     await deleteAttempt(attemptId);
     const updated = await listAttempts();
     setAttempts(updated);
@@ -130,11 +167,42 @@ export const App: React.FC = () => {
     );
   }
 
-  if (!role) {
-    return <PinGate settings={settings} onUnlock={handleUnlock} />;
+  // 1. Cloud Parent Session (Google or Email/Password Firebase Auth)
+  if (firebaseUser && !firebaseUser.isAnonymous) {
+    return (
+      <CloudParentDashboard
+        user={firebaseUser}
+        onSignOut={() => void handleCloudSignOut()}
+      />
+    );
   }
 
-  if (view.kind === 'parent' && role === 'admin') {
+  // 2. Cloud Student Session (Anonymous Firebase Auth + verified Family Code/PIN)
+  if (firebaseUser && firebaseUser.isAnonymous && cloudStudentSession) {
+    return (
+      <CloudStudentHub
+        session={cloudStudentSession}
+        onSignOut={() => void handleCloudSignOut()}
+      />
+    );
+  }
+
+  // 3. No active Cloud or Local session -> CloudAuthGate (Student Code / Parent Google / Offline PIN)
+  if (!localRole) {
+    return (
+      <CloudAuthGate
+        settings={settings}
+        onLocalUnlock={handleLocalUnlock}
+        onCloudParentUnlock={() => {
+          // onAuthStateChanged updates firebaseUser automatically
+        }}
+        onCloudStudentUnlock={(sess) => setCloudStudentSession(sess)}
+      />
+    );
+  }
+
+  // 4. Local Offline Mode views
+  if (view.kind === 'parent' && localRole === 'admin') {
     return (
       <ParentPortal
         settings={settings}
@@ -146,13 +214,13 @@ export const App: React.FC = () => {
         }}
         onSavePaper={async (paper, pdfBytes) => {
           await savePaper(paper, pdfBytes);
-          await refreshData();
+          await refreshLocalData();
         }}
         onDeletePaper={async (paperId) => {
           await deletePaper(paperId);
-          await refreshData();
+          await refreshLocalData();
         }}
-        onRefreshAll={refreshData}
+        onRefreshAll={refreshLocalData}
       />
     );
   }
@@ -187,8 +255,8 @@ export const App: React.FC = () => {
           onPrintOmr={() =>
             setView({ kind: 'print_omr', paperId: paper.id, returnTo: 'exam' })
           }
-          onCompleteAttempt={(ans, elapsed, method) => {
-            void handleCompleteAttempt(paper, ans, elapsed, method);
+          onCompleteAttempt={(ans, elapsed, method, telemetry) => {
+            void handleCompleteLocalAttempt(paper, ans, elapsed, method, telemetry);
           }}
         />
       );
@@ -205,13 +273,13 @@ export const App: React.FC = () => {
           attempt={attempt}
           paperAttempts={attempts.filter((a) => a.paperId === paper.id)}
           studentName={settings.studentName}
-          role={role}
+          role={localRole}
           onBack={() => setView({ kind: 'dashboard' })}
           onSelectAttempt={(att) =>
             setView({ kind: 'result', paperId: paper.id, attemptId: att.id })
           }
           onRetake={() => setView({ kind: 'exam', paperId: paper.id })}
-          onDeleteAttempt={(id) => void handleDeleteAttempt(id)}
+          onDeleteAttempt={(id) => void handleDeleteLocalAttempt(id)}
         />
       );
     }
@@ -220,7 +288,7 @@ export const App: React.FC = () => {
   return (
     <Dashboard
       settings={settings}
-      role={role}
+      role={localRole}
       papers={papers}
       attempts={attempts}
       onStartPaper={(paper) => setView({ kind: 'exam', paperId: paper.id })}
@@ -231,7 +299,7 @@ export const App: React.FC = () => {
         setView({ kind: 'result', paperId: paper.id, attemptId: attempt.id })
       }
       onOpenParentPortal={() => setView({ kind: 'parent' })}
-      onLogout={handleLogout}
+      onLogout={handleLocalLogout}
     />
   );
 };

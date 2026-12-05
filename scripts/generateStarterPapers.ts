@@ -109,6 +109,11 @@ for (const spec of SPECS) {
     sections,
     answerKey,
     explanations,
+    questions: spec.questions.map((item) => ({
+      q: item.q,
+      prompt: item.prompt,
+      options: item.options,
+    })),
     staticPdfUrl: `starter/${spec.filename}`,
     sourceNote: 'Built-in original Olympiad Prep Studio practice mock (100% verified solutions).',
     isStarter: true,
@@ -124,3 +129,4 @@ fs.writeFileSync(
   'utf8'
 );
 console.log(`Wrote public/starter/manifest.json with ${manifest.length} starter papers.`);
+

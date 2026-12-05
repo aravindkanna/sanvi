@@ -1,0 +1,675 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Assumed Data Model (Multi-Tenant Family Olympiad Prep Studio)
+    // =========================================================================
+    //
+    // Auth Model:
+    //   - Parent: Signed in with a non-anonymous Firebase Auth provider
+    //     (Google or Email/Password). Owns namespace `families/{parentUid}`
+    //     where `parentUid == request.auth.uid`.
+    //   - Student (Kid): Signed in via Firebase Anonymous Auth using a Family
+    //     Code + 4-digit PIN. Client hashes `normalizedCode + ":" + pin` with
+    //     SHA-256 (64-char lowercase hex), fetches `studentAccess/{hash}` via
+    //     single-document `get` (never `list`), and creates an active session
+    //     at `families/{parentUid}/studentSessions/{request.auth.uid}`.
+    //
+    // Collection: studentAccess/{accessCodeHash}
+    // Document ID: 64-char lowercase hex SHA-256 hash
+    // Fields:
+    //   - parentUid: string (required, immutable, == auth.uid)
+    //   - studentId: string (required, 1..128 chars)
+    //   - studentName: string (required, 1..100 chars)
+    //   - classLevel: int (required, 1..12)
+    //   - accessCodeHash: string (required, immutable, == doc ID, 64-char hex)
+    //   - updatedAt: string (required, ISO-8601 date string)
+    //
+    // Collection: families/{parentUid}
+    // Document ID: Parent Firebase Auth UID
+    // Fields (contains parent PII - strictly parent-only):
+    //   - parentUid: string (required, immutable, == parentUid)
+    //   - displayName: string (required, 0..120 chars)
+    //   - email: string (required, empty or valid email <= 254 chars)
+    //   - updatedAt: string (required, ISO-8601 date string)
+    //
+    // Collection: families/{parentUid}/private/{docId}
+    // Document ID: e.g. 'secrets' (strictly parent-only; zero student access)
+    // Fields:
+    //   - geminiApiKey: string (required, 0..256 chars)
+    //   - updatedAt: string (required, ISO-8601 date string)
+    //
+    // Collection: families/{parentUid}/students/{studentId}
+    // Document ID: Student ID
+    // Fields:
+    //   - id: string (required, immutable, == studentId, 1..128 chars)
+    //   - name: string (required, 1..100 chars)
+    //   - classLevel: int (required, 1..12)
+    //   - accessCodeDisplay: string (required, 1..64 chars)
+    //   - accessCodeHash: string (required, 64-char lowercase hex)
+    //   - createdAt: string (required, immutable, ISO-8601 date string)
+    //   - updatedAt: string (optional, ISO-8601 date string)
+    //
+    // Collection: families/{parentUid}/studentSessions/{sessionUid}
+    // Document ID: Student's Firebase Auth UID
+    // Fields:
+    //   - studentId: string (required, must match studentAccess.studentId)
+    //   - studentName: string (required, 1..100 chars)
+    //   - accessCodeHash: string (required, must exist in studentAccess for parentUid)
+    //   - joinedAt: string (required, ISO-8601 date string)
+    //
+    // Collection: families/{parentUid}/papers/{paperId}
+    // Document ID: Paper ID (NEVER contains answerKey or explanations)
+    // Fields:
+    //   - id: string (required, immutable, == paperId, 1..128 chars)
+    //   - title: string (required, 1..200 chars)
+    //   - subject: string (required, enum: IMO|NSO|IEO|IGKO|ICSO|OTHER)
+    //   - classLevel: int (required, 1..12)
+    //   - year: string (required, 1..40 chars)
+    //   - level: string (required, enum: 'Level 1'|'Level 2'|'Practice')
+    //   - questionCount: int (required, enum: 35|50)
+    //   - durationMinutes: int (required, 5..240)
+    //   - sections: list<SectionRule> (required, 1..6 validated section maps)
+    //   - questions: list (optional, <= 50 items)
+    //   - hasAnswerKey: bool (optional)
+    //   - answerKeyCount: int (optional, 0..50)
+    //   - published: bool (required)
+    //   - showScoreToStudent: bool (optional)
+    //   - sourceNote: string (optional, <= 500 chars)
+    //   - staticPdfUrl: string (optional, <= 500 chars)
+    //   - isStarter: bool (optional)
+    //   - hasLocalPdf: bool (optional)
+    //   - createdAt: string (required, immutable, ISO-8601 date string)
+    //   - updatedAt: string (optional, ISO-8601 date string)
+    //
+    // Collection: families/{parentUid}/papers/{paperId}/private/{docId}
+    // Document ID: 'answerKey' (strictly parent-only; zero student access)
+    // Fields:
+    //   - answerKey: map (required, keys '1'..'50', size <= 50)
+    //   - explanations: map (required, keys '1'..'50', size <= 50)
+    //   - updatedAt: string (required, ISO-8601 date string)
+    //
+    // Collection: families/{parentUid}/submissions/{submissionId}
+    // Document ID: Submission ID
+    // Student Create Fields (strictly locked - cannot spoof scores/status):
+    //   - id, paperId, paperTitle, subject, classLevel, studentId, studentName,
+    //     answers, timeTakenSeconds, entryMethod, telemetry (optional),
+    //     status (must be 'pending_review'), createdAt
+    // Parent Additional Grading/Review Fields:
+    //   - status ('pending_review'|'graded'), score, maxScore, correctCount,
+    //     wrongCount, unattemptedCount, sectionScores, gradedAt,
+    //     releasedToStudent, releasedReview, attemptNumber, updatedAt
+    //
+    // =========================================================================
+
+    // =========================================================================
+    // Core Auth & Ownership Helper Functions
+    // =========================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() &&
+             userId is string &&
+             request.auth.uid == userId;
+    }
+
+    // Parent must be signed in via a non-anonymous provider (Google / Email+Password)
+    // and match the family namespace owner UID.
+    function isParent(parentUid) {
+      return isOwner(parentUid) &&
+             ('firebase' in request.auth.token) &&
+             ('sign_in_provider' in request.auth.token.firebase) &&
+             request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function uidUnchanged(uidField) {
+      return (uidField in request.resource.data) &&
+             request.resource.data[uidField] == request.auth.uid;
+    }
+
+    function uidNotModified(uidField) {
+      return (uidField in request.resource.data) &&
+             (uidField in resource.data) &&
+             request.resource.data[uidField] == resource.data[uidField];
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // =========================================================================
+    // Student Session & Access Verification Helpers
+    // =========================================================================
+
+    function accessDocPath(accessCodeHash) {
+      return /databases/$(database)/documents/studentAccess/$(accessCodeHash);
+    }
+
+    function sessionDocPath(parentUid) {
+      return /databases/$(database)/documents/families/$(parentUid)/studentSessions/$(request.auth.uid);
+    }
+
+    function paperDocPath(parentUid, paperId) {
+      return /databases/$(database)/documents/families/$(parentUid)/papers/$(paperId);
+    }
+
+    // Verifies the session document still corresponds to an active, unrevoked
+    // studentAccess record owned by parentUid for the exact same studentId.
+    function isSessionBackedByValidAccess(parentUid, sessionData) {
+      return sessionData.accessCodeHash is string &&
+             isValidSha256Hex(sessionData.accessCodeHash) &&
+             sessionData.studentId is string &&
+             sessionData.studentId.size() >= 1 &&
+             sessionData.studentId.size() <= 128 &&
+             exists(accessDocPath(sessionData.accessCodeHash)) &&
+             get(accessDocPath(sessionData.accessCodeHash)).data.parentUid == parentUid &&
+             get(accessDocPath(sessionData.accessCodeHash)).data.studentId == sessionData.studentId;
+    }
+
+    function hasActiveStudentSession(parentUid) {
+      return isAuthenticated() &&
+             exists(sessionDocPath(parentUid)) &&
+             isSessionBackedByValidAccess(parentUid, get(sessionDocPath(parentUid)).data);
+    }
+
+    function activeStudentId(parentUid) {
+      return get(sessionDocPath(parentUid)).data.studentId;
+    }
+
+    function isActiveStudentForId(parentUid, studentId) {
+      return hasActiveStudentSession(parentUid) &&
+             activeStudentId(parentUid) == studentId;
+    }
+
+    // =========================================================================
+    // Primitive & Format Validation Helpers
+    // =========================================================================
+
+    function isValidId(val) {
+      return val is string &&
+             val.size() >= 1 &&
+             val.size() <= 128 &&
+             val.matches('^[^/]+$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidSha256Hex(val) {
+      return val is string &&
+             val.size() == 64 &&
+             val.matches('^[0-9a-f]{64}$');
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 254 &&
+             email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // Strict ISO-8601 timestamp string format check with length bound to prevent DoS.
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+             dateStr.size() >= 19 &&
+             dateStr.size() <= 40 &&
+             dateStr.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|[+-]\\d{2}:\\d{2})$');
+    }
+
+    function isValidClassLevel(level) {
+      return level is int && level >= 1 && level <= 12;
+    }
+
+    function isValidSubject(subject) {
+      return subject is string &&
+             subject in ['IMO', 'NSO', 'IEO', 'IGKO', 'ICSO', 'OTHER'];
+    }
+
+    function isValidPaperLevel(level) {
+      return level is string &&
+             level in ['Level 1', 'Level 2', 'Practice'];
+    }
+
+    function isValidEntryMethod(method) {
+      return method is string &&
+             method in ['omr_camera', 'omr_upload', 'manual', 'digital_sheet', 'digital_exam', 'omr_scan'];
+    }
+
+    function validQuestionKeys() {
+      return [
+        '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
+        '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
+        '21', '22', '23', '24', '25', '26', '27', '28', '29', '30',
+        '31', '32', '33', '34', '35', '36', '37', '38', '39', '40',
+        '41', '42', '43', '44', '45', '46', '47', '48', '49', '50'
+      ];
+    }
+
+    function isValidSection(sec) {
+      return sec is map &&
+             sec.keys().hasAll(['name', 'startQ', 'endQ', 'marksPerQ']) &&
+             sec.keys().hasOnly(['name', 'startQ', 'endQ', 'marksPerQ', 'isAchievers']) &&
+             isValidString(sec.name, 1, 100) &&
+             sec.startQ is int && sec.startQ >= 1 && sec.startQ <= 50 &&
+             sec.endQ is int && sec.endQ >= sec.startQ && sec.endQ <= 50 &&
+             sec.marksPerQ is int && sec.marksPerQ >= 1 && sec.marksPerQ <= 10 &&
+             (!('isAchievers' in sec) || sec.isAchievers is bool);
+    }
+
+    function isValidSectionsList(sections) {
+      return sections is list &&
+             sections.size() >= 1 &&
+             sections.size() <= 6 &&
+             isValidSection(sections[0]) &&
+             (sections.size() < 2 || isValidSection(sections[1])) &&
+             (sections.size() < 3 || isValidSection(sections[2])) &&
+             (sections.size() < 4 || isValidSection(sections[3])) &&
+             (sections.size() < 5 || isValidSection(sections[4])) &&
+             (sections.size() < 6 || isValidSection(sections[5]));
+    }
+
+    function isValidSectionScore(sec) {
+      return sec is map &&
+             sec.keys().hasAll([
+               'name', 'startQ', 'endQ', 'marksPerQ',
+               'correct', 'wrong', 'unattempted', 'totalQuestions',
+               'marksEarned', 'maxMarks'
+             ]) &&
+             sec.keys().hasOnly([
+               'name', 'startQ', 'endQ', 'marksPerQ', 'isAchievers',
+               'correct', 'wrong', 'unattempted', 'totalQuestions',
+               'marksEarned', 'maxMarks'
+             ]) &&
+             isValidString(sec.name, 1, 100) &&
+             sec.startQ is int && sec.startQ >= 1 && sec.startQ <= 50 &&
+             sec.endQ is int && sec.endQ >= sec.startQ && sec.endQ <= 50 &&
+             sec.marksPerQ is int && sec.marksPerQ >= 1 && sec.marksPerQ <= 10 &&
+             (!('isAchievers' in sec) || sec.isAchievers is bool) &&
+             sec.correct is int && sec.correct >= 0 && sec.correct <= 50 &&
+             sec.wrong is int && sec.wrong >= 0 && sec.wrong <= 50 &&
+             sec.unattempted is int && sec.unattempted >= 0 && sec.unattempted <= 50 &&
+             sec.totalQuestions is int && sec.totalQuestions >= 1 && sec.totalQuestions <= 50 &&
+             sec.marksEarned is number && sec.marksEarned >= 0 && sec.marksEarned <= 500 &&
+             sec.maxMarks is number && sec.maxMarks >= 0 && sec.maxMarks <= 500 &&
+             sec.marksEarned <= sec.maxMarks;
+    }
+
+    function isValidSectionScoresList(scores) {
+      return scores is list &&
+             scores.size() <= 6 &&
+             (scores.size() < 1 || isValidSectionScore(scores[0])) &&
+             (scores.size() < 2 || isValidSectionScore(scores[1])) &&
+             (scores.size() < 3 || isValidSectionScore(scores[2])) &&
+             (scores.size() < 4 || isValidSectionScore(scores[3])) &&
+             (scores.size() < 5 || isValidSectionScore(scores[4])) &&
+             (scores.size() < 6 || isValidSectionScore(scores[5]));
+    }
+
+    // =========================================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // =========================================================================
+
+    function isValidStudentAccess(data, accessCodeHash) {
+      return data.keys().hasAll([
+               'parentUid', 'studentId', 'studentName',
+               'classLevel', 'accessCodeHash', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'parentUid', 'studentId', 'studentName',
+               'classLevel', 'accessCodeHash', 'updatedAt'
+             ]) &&
+             isValidId(data.parentUid) &&
+             isValidId(data.studentId) &&
+             isValidString(data.studentName, 1, 100) &&
+             isValidClassLevel(data.classLevel) &&
+             isValidSha256Hex(accessCodeHash) &&
+             data.accessCodeHash == accessCodeHash &&
+             isValidDateString(data.updatedAt);
+    }
+
+    function isValidFamily(data, parentUid) {
+      return data.keys().hasAll(['parentUid', 'displayName', 'email', 'updatedAt']) &&
+             data.keys().hasOnly(['parentUid', 'displayName', 'email', 'updatedAt']) &&
+             data.parentUid is string &&
+             data.parentUid == parentUid &&
+             isValidString(data.displayName, 0, 120) &&
+             data.email is string &&
+             data.email.size() <= 254 &&
+             (data.email.size() == 0 || isValidEmail(data.email)) &&
+             isValidDateString(data.updatedAt);
+    }
+
+    function isValidPrivateSecrets(data) {
+      return data.keys().hasAll(['geminiApiKey', 'updatedAt']) &&
+             data.keys().hasOnly(['geminiApiKey', 'updatedAt']) &&
+             isValidString(data.geminiApiKey, 0, 256) &&
+             isValidDateString(data.updatedAt);
+    }
+
+    function isValidStudent(data, studentId) {
+      return data.keys().hasAll([
+               'id', 'name', 'classLevel', 'accessCodeDisplay',
+               'accessCodeHash', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'id', 'name', 'classLevel', 'accessCodeDisplay',
+               'accessCodeHash', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.id) &&
+             data.id == studentId &&
+             isValidString(data.name, 1, 100) &&
+             isValidClassLevel(data.classLevel) &&
+             isValidString(data.accessCodeDisplay, 1, 64) &&
+             isValidSha256Hex(data.accessCodeHash) &&
+             isValidDateString(data.createdAt) &&
+             (!('updatedAt' in data) || isValidDateString(data.updatedAt));
+    }
+
+    function isValidStudentSession(data, parentUid) {
+      return data.keys().hasAll(['studentId', 'studentName', 'accessCodeHash', 'joinedAt']) &&
+             data.keys().hasOnly(['studentId', 'studentName', 'accessCodeHash', 'joinedAt']) &&
+             isValidId(data.studentId) &&
+             isValidString(data.studentName, 1, 100) &&
+             isValidSha256Hex(data.accessCodeHash) &&
+             isValidDateString(data.joinedAt) &&
+             exists(accessDocPath(data.accessCodeHash)) &&
+             get(accessDocPath(data.accessCodeHash)).data.parentUid == parentUid &&
+             get(accessDocPath(data.accessCodeHash)).data.studentId == data.studentId;
+    }
+
+    function isValidPaper(data, paperId) {
+      return data.keys().hasAll([
+               'id', 'title', 'subject', 'classLevel', 'year', 'level',
+               'questionCount', 'durationMinutes', 'sections', 'published',
+               'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'id', 'title', 'subject', 'classLevel', 'year', 'level',
+               'questionCount', 'durationMinutes', 'sections', 'questions',
+               'hasAnswerKey', 'answerKeyCount', 'published',
+               'showScoreToStudent', 'sourceNote', 'staticPdfUrl',
+               'isStarter', 'hasLocalPdf', 'createdAt', 'updatedAt'
+             ]) &&
+             // Explicit defense-in-depth guard: never allow secrets on student-visible paper docs
+             !('answerKey' in data) &&
+             !('explanations' in data) &&
+             !('geminiApiKey' in data) &&
+             isValidId(data.id) &&
+             data.id == paperId &&
+             isValidString(data.title, 1, 200) &&
+             isValidSubject(data.subject) &&
+             isValidClassLevel(data.classLevel) &&
+             isValidString(data.year, 1, 40) &&
+             isValidPaperLevel(data.level) &&
+             data.questionCount is int &&
+             data.questionCount in [35, 50] &&
+             data.durationMinutes is int &&
+             data.durationMinutes >= 5 &&
+             data.durationMinutes <= 240 &&
+             isValidSectionsList(data.sections) &&
+             (!('questions' in data) || (data.questions is list && data.questions.size() <= 50)) &&
+             (!('hasAnswerKey' in data) || data.hasAnswerKey is bool) &&
+             (!('answerKeyCount' in data) || (data.answerKeyCount is int && data.answerKeyCount >= 0 && data.answerKeyCount <= 50)) &&
+             data.published is bool &&
+             (!('showScoreToStudent' in data) || data.showScoreToStudent is bool) &&
+             (!('sourceNote' in data) || isValidString(data.sourceNote, 0, 500)) &&
+             (!('staticPdfUrl' in data) || isValidString(data.staticPdfUrl, 0, 500)) &&
+             (!('isStarter' in data) || data.isStarter is bool) &&
+             (!('hasLocalPdf' in data) || data.hasLocalPdf is bool) &&
+             isValidDateString(data.createdAt) &&
+             (!('updatedAt' in data) || isValidDateString(data.updatedAt));
+    }
+
+    function isValidPaperAnswerKey(data) {
+      return data.keys().hasAll(['answerKey', 'explanations', 'updatedAt']) &&
+             data.keys().hasOnly(['answerKey', 'explanations', 'updatedAt']) &&
+             data.answerKey is map &&
+             data.answerKey.size() <= 50 &&
+             data.answerKey.keys().hasOnly(validQuestionKeys()) &&
+             data.explanations is map &&
+             data.explanations.size() <= 50 &&
+             data.explanations.keys().hasOnly(validQuestionKeys()) &&
+             isValidDateString(data.updatedAt);
+    }
+
+    function hasValidSubmissionCoreFields(data, submissionId) {
+      return isValidId(data.id) &&
+             data.id == submissionId &&
+             isValidId(data.paperId) &&
+             isValidString(data.paperTitle, 1, 200) &&
+             isValidSubject(data.subject) &&
+             isValidClassLevel(data.classLevel) &&
+             isValidId(data.studentId) &&
+             isValidString(data.studentName, 1, 100) &&
+             data.answers is map &&
+             data.answers.size() <= 50 &&
+             data.answers.keys().hasOnly(validQuestionKeys()) &&
+             data.timeTakenSeconds is int &&
+             data.timeTakenSeconds >= 0 &&
+             data.timeTakenSeconds <= 86400 &&
+             isValidEntryMethod(data.entryMethod) &&
+             (!('telemetry' in data) || (data.telemetry is map && data.telemetry.size() <= 60)) &&
+             isValidDateString(data.createdAt);
+    }
+
+    // Strict student-side submission schema: prohibits score, maxScore, sectionScores,
+    // releasedToStudent, releasedReview, gradedAt, or any status other than 'pending_review'.
+    function isValidStudentSubmission(data, parentUid, submissionId) {
+      return data.keys().hasAll([
+               'id', 'paperId', 'paperTitle', 'subject', 'classLevel',
+               'studentId', 'studentName', 'answers', 'timeTakenSeconds',
+               'entryMethod', 'status', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'id', 'paperId', 'paperTitle', 'subject', 'classLevel',
+               'studentId', 'studentName', 'answers', 'timeTakenSeconds',
+               'entryMethod', 'telemetry', 'status', 'createdAt'
+             ]) &&
+             hasValidSubmissionCoreFields(data, submissionId) &&
+             data.status == 'pending_review' &&
+             exists(paperDocPath(parentUid, data.paperId));
+    }
+
+    // Full parent-side submission schema (supports creating OMR attempts & grading/releasing reviews).
+    function isValidParentSubmission(data, submissionId) {
+      return data.keys().hasAll([
+               'id', 'paperId', 'paperTitle', 'subject', 'classLevel',
+               'studentId', 'studentName', 'answers', 'timeTakenSeconds',
+               'entryMethod', 'status', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'id', 'paperId', 'paperTitle', 'subject', 'classLevel',
+               'studentId', 'studentName', 'answers', 'timeTakenSeconds',
+               'entryMethod', 'telemetry', 'status', 'createdAt', 'updatedAt',
+               'attemptNumber', 'score', 'maxScore', 'correctCount',
+               'wrongCount', 'unattemptedCount', 'sectionScores', 'gradedAt',
+               'releasedToStudent', 'releasedReview'
+             ]) &&
+             hasValidSubmissionCoreFields(data, submissionId) &&
+             data.status is string &&
+             data.status in ['pending_review', 'graded'] &&
+             (!('updatedAt' in data) || isValidDateString(data.updatedAt)) &&
+             (!('attemptNumber' in data) || (data.attemptNumber is int && data.attemptNumber >= 1 && data.attemptNumber <= 1000)) &&
+             (!('score' in data) || (data.score is number && data.score >= 0 && data.score <= 500)) &&
+             (!('maxScore' in data) || (data.maxScore is number && data.maxScore >= 0 && data.maxScore <= 500)) &&
+             (!('score' in data) || !('maxScore' in data) || data.score <= data.maxScore) &&
+             (!('correctCount' in data) || (data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 50)) &&
+             (!('wrongCount' in data) || (data.wrongCount is int && data.wrongCount >= 0 && data.wrongCount <= 50)) &&
+             (!('unattemptedCount' in data) || (data.unattemptedCount is int && data.unattemptedCount >= 0 && data.unattemptedCount <= 50)) &&
+             (!('sectionScores' in data) || isValidSectionScoresList(data.sectionScores)) &&
+             (!('gradedAt' in data) || isValidDateString(data.gradedAt)) &&
+             (!('releasedToStudent' in data) || data.releasedToStudent is bool) &&
+             (!('releasedReview' in data) ||
+               data.releasedReview == null ||
+               (data.releasedReview is map && data.releasedReview.size() <= 60) ||
+               (data.releasedReview is list && data.releasedReview.size() <= 50)) &&
+             (data.status != 'graded' ||
+               ('score' in data && 'maxScore' in data && 'gradedAt' in data));
+    }
+
+    // =========================================================================
+    // 1. Global Student Access Lookup (Exact-ID Get Only, Zero Listing)
+    // =========================================================================
+
+    match /studentAccess/{accessCodeHash} {
+      // Any authenticated user (including anonymous student) may look up a single
+      // access record by exact 64-char SHA-256 hash; enumeration is strictly denied.
+      allow get: if isAuthenticated();
+      allow list: if false;
+
+      allow create: if ('parentUid' in request.resource.data) &&
+                       isParent(request.resource.data.parentUid) &&
+                       uidUnchanged('parentUid') &&
+                       isValidStudentAccess(request.resource.data, accessCodeHash);
+
+      allow update: if ('parentUid' in resource.data) &&
+                       ('parentUid' in request.resource.data) &&
+                       isParent(resource.data.parentUid) &&
+                       isParent(request.resource.data.parentUid) &&
+                       uidNotModified('parentUid') &&
+                       areImmutableFieldsUnchanged(['parentUid', 'accessCodeHash']) &&
+                       isValidStudentAccess(request.resource.data, accessCodeHash);
+
+      allow delete: if ('parentUid' in resource.data) &&
+                       isParent(resource.data.parentUid);
+    }
+
+    // =========================================================================
+    // 2. Family Root Namespace (Parent-Only; Contains Parent PII)
+    // =========================================================================
+
+    match /families/{parentUid} {
+      allow read: if isParent(parentUid);
+
+      allow create: if isParent(parentUid) &&
+                       uidUnchanged('parentUid') &&
+                       isValidFamily(request.resource.data, parentUid);
+
+      allow update: if isParent(parentUid) &&
+                       uidNotModified('parentUid') &&
+                       areImmutableFieldsUnchanged(['parentUid']) &&
+                       isValidFamily(request.resource.data, parentUid);
+
+      allow delete: if isParent(parentUid);
+
+      // -----------------------------------------------------------------------
+      // 3. Family Private Secrets (CRITICAL BOUNDARY: Parent-Only, Zero Student Access)
+      // -----------------------------------------------------------------------
+      match /private/{docId} {
+        allow read: if isParent(parentUid);
+
+        allow create: if isParent(parentUid) &&
+                         isValidPrivateSecrets(request.resource.data);
+
+        allow update: if isParent(parentUid) &&
+                         isValidPrivateSecrets(request.resource.data);
+
+        allow delete: if isParent(parentUid);
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. Family Students (Parent Full Access; Student Exact Self-Get Only)
+      // -----------------------------------------------------------------------
+      match /students/{studentId} {
+        allow get: if isParent(parentUid) ||
+                      isActiveStudentForId(parentUid, studentId);
+
+        allow list: if isParent(parentUid);
+
+        allow create: if isParent(parentUid) &&
+                         isValidStudent(request.resource.data, studentId);
+
+        allow update: if isParent(parentUid) &&
+                         areImmutableFieldsUnchanged(['id', 'createdAt']) &&
+                         isValidStudent(request.resource.data, studentId);
+
+        allow delete: if isParent(parentUid);
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. Active Student Sessions (Verified Against studentAccess)
+      // -----------------------------------------------------------------------
+      match /studentSessions/{sessionUid} {
+        allow get: if isParent(parentUid) || isOwner(sessionUid);
+        allow list: if isParent(parentUid);
+
+        allow create: if isOwner(sessionUid) &&
+                         isValidStudentSession(request.resource.data, parentUid);
+
+        allow update: if isOwner(sessionUid) &&
+                         isValidStudentSession(request.resource.data, parentUid);
+
+        allow delete: if isParent(parentUid);
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. Papers (Student-Visible Metadata Only; Published-Only Read for Kids)
+      // -----------------------------------------------------------------------
+      match /papers/{paperId} {
+        allow read: if isParent(parentUid) ||
+                       (hasActiveStudentSession(parentUid) &&
+                        resource.data.published == true);
+
+        allow create: if isParent(parentUid) &&
+                         isValidPaper(request.resource.data, paperId);
+
+        allow update: if isParent(parentUid) &&
+                         areImmutableFieldsUnchanged(['id', 'createdAt']) &&
+                         isValidPaper(request.resource.data, paperId);
+
+        allow delete: if isParent(parentUid);
+
+        // ---------------------------------------------------------------------
+        // 7. Paper Private Answer Keys & Explanations (CRITICAL BOUNDARY: Parent-Only)
+        // ---------------------------------------------------------------------
+        match /private/{docId} {
+          allow read: if isParent(parentUid);
+
+          allow create: if isParent(parentUid) &&
+                           docId == 'answerKey' &&
+                           isValidPaperAnswerKey(request.resource.data);
+
+          allow update: if isParent(parentUid) &&
+                           docId == 'answerKey' &&
+                           isValidPaperAnswerKey(request.resource.data);
+
+          allow delete: if isParent(parentUid);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. Student Exam Submissions (Append-Only pending_review for Kids; Parent Grades)
+      // -----------------------------------------------------------------------
+      match /submissions/{submissionId} {
+        allow read: if isParent(parentUid) ||
+                       (hasActiveStudentSession(parentUid) &&
+                        resource.data.studentId == activeStudentId(parentUid));
+
+        allow create: if (isParent(parentUid) &&
+                          isValidParentSubmission(request.resource.data, submissionId)) ||
+                         (hasActiveStudentSession(parentUid) &&
+                          isValidStudentSubmission(request.resource.data, parentUid, submissionId) &&
+                          request.resource.data.studentId == activeStudentId(parentUid));
+
+        allow update: if isParent(parentUid) &&
+                         areImmutableFieldsUnchanged(['id', 'paperId', 'studentId', 'createdAt']) &&
+                         isValidParentSubmission(request.resource.data, submissionId);
+
+        allow delete: if isParent(parentUid);
+      }
+    }
+
+    // =========================================================================
+    // 9. Default Deny All Catch-All
+    // =========================================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

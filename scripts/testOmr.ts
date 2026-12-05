@@ -174,3 +174,4 @@ if (matches !== 50) {
   process.exit(1);
 }
 console.log('PASS: 50/50 (100%) accuracy on tilted, unevenly lit synthetic OMR sheet!');
+

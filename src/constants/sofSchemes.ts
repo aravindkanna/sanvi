@@ -146,3 +146,4 @@ export function getMaxMarks(sections: SectionRule[]): number {
     0
   );
 }
+

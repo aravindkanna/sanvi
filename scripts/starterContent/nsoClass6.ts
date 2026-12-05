@@ -416,3 +416,4 @@ export const NSO_CLASS_6_QUESTIONS: StarterQuestion[] = [
     explanation: 'In the morning the Sun is in the East (shadow points West); by 4:00 PM the Sun is in the West, so the shadow points East.',
   },
 ];
+

@@ -626,3 +626,4 @@ export function scanOmrInBrowser(
 
   return result;
 }
+

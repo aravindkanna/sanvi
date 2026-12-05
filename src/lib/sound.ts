@@ -39,3 +39,4 @@ export const examSounds = {
   timesUp: () => playTone([659.25, 523.25, 392.0], 420, 'sine', 0.14),
   celebrate: () => playTone([523.25, 659.25, 783.99, 1046.5], 300, 'triangle', 0.12),
 };
+

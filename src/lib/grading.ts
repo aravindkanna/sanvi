@@ -52,7 +52,7 @@ export function gradeAttempt(params: {
       startQ: sec.startQ,
       endQ: sec.endQ,
       marksPerQ: sec.marksPerQ,
-      isAchievers: sec.isAchievers,
+      ...(sec.isAchievers ? { isAchievers: true } : {}),
       correct,
       wrong,
       unattempted,
@@ -85,3 +85,4 @@ export function formatDuration(seconds: number): string {
   const secs = clamped % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
+

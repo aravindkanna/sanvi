@@ -261,3 +261,4 @@ export function buildOlympiadPdf(input: PdfPaperInput): Buffer {
 
   return Buffer.concat(chunks);
 }
+

@@ -111,3 +111,4 @@ export const OllieOwl: React.FC<OllieOwlProps> = ({
     </svg>
   );
 };
+
