@@ -31,7 +31,7 @@ import {
   subscribeStudents,
   toggleReleaseSubmissionToStudent,
 } from '../lib/cloudStore';
-import { listPapers } from '../lib/db';
+import { ensureStarterPapersSeeded, listPapers } from '../lib/db';
 import { formatDuration } from '../lib/grading';
 import { OMR_OPTIONS } from '../lib/omrLayout';
 import type {
@@ -96,6 +96,7 @@ export const CloudParentDashboard: React.FC<CloudParentDashboardProps> = ({
   const [deleteSubTarget, setDeleteSubTarget] = useState<CloudSubmission | null>(null);
 
   const gradingInFlightRef = useRef<Set<string>>(new Set());
+  const starterBackfillRanRef = useRef(false);
 
   // Subscribe to real-time Firestore collections
   useEffect(() => {
@@ -109,6 +110,39 @@ export const CloudParentDashboard: React.FC<CloudParentDashboardProps> = ({
       unsubSubs();
     };
   }, [user.uid]);
+
+  // One-time auto-heal: if starter papers were imported earlier without structured questions,
+  // backfill their 50 questions from the fresh manifest.json automatically.
+  useEffect(() => {
+    if (starterBackfillRanRef.current || papers.length === 0) return;
+    const emptyStarters = papers.filter(
+      (p) => p.id.startsWith('starter-') && (!p.questions || p.questions.length === 0)
+    );
+    if (emptyStarters.length === 0) return;
+    starterBackfillRanRef.current = true;
+
+    void (async () => {
+      try {
+        const base = import.meta.env.BASE_URL || '/';
+        const res = await fetch(`${base}starter/manifest.json?t=${Date.now()}`);
+        if (!res.ok) return;
+        const manifest = (await res.json()) as PaperRecord[];
+        const byId = new Map(manifest.map((m) => [m.id, m]));
+        for (const prev of emptyStarters) {
+          const fresh = byId.get(prev.id);
+          if (fresh && fresh.questions && fresh.questions.length > 0) {
+            await saveCloudPaper(user.uid, {
+              ...fresh,
+              createdAt: prev.createdAt || fresh.createdAt,
+              published: prev.published !== false,
+            });
+          }
+        }
+      } catch (err) {
+        console.warn('Starter backfill skipped:', err);
+      }
+    })();
+  }, [papers, user.uid]);
 
   // Auto-grade any pending_review student submission using parent-only private answer keys!
   useEffect(() => {
@@ -143,13 +177,27 @@ export const CloudParentDashboard: React.FC<CloudParentDashboardProps> = ({
     setErrorMsg('');
     setNotice('');
     try {
-      const localPapers = await listPapers();
-      const starters = localPapers.filter((p) => p.isStarter);
+      const base = import.meta.env.BASE_URL || '/';
+      const res = await fetch(`${base}starter/manifest.json?t=${Date.now()}`);
+      let starters: PaperRecord[] = [];
+      if (res.ok) {
+        starters = (await res.json()) as PaperRecord[];
+      } else {
+        await ensureStarterPapersSeeded();
+        starters = (await listPapers()).filter((p) => p.isStarter);
+      }
+
+      const existingMap = new Map(papers.map((p) => [p.id, p]));
       for (const st of starters) {
-        await saveCloudPaper(user.uid, { ...st, published: true });
+        const prev = existingMap.get(st.id);
+        await saveCloudPaper(user.uid, {
+          ...st,
+          createdAt: prev?.createdAt || st.createdAt,
+          published: true,
+        });
       }
       setNotice(
-        `Imported ${starters.length} verified IMO & NSO starter mocks into your Cloud Family (answer keys locked privately to Parent only)!`
+        `Imported ${starters.length} verified IMO & NSO starter mocks (50 interactive questions each) into your Cloud Family!`
       );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to import starter papers.');

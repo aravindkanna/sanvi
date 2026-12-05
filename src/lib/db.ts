@@ -154,20 +154,26 @@ export async function deleteAttempt(attemptId: string): Promise<void> {
 export async function ensureStarterPapersSeeded(): Promise<void> {
   try {
     const base = import.meta.env.BASE_URL || '/';
-    const res = await fetch(`${base}starter/manifest.json`);
+    const res = await fetch(`${base}starter/manifest.json?t=${Date.now()}`);
     if (!res.ok) return;
     const starters = (await res.json()) as PaperRecord[];
     const existing = await listPapers();
-    const existingIds = new Set(existing.map((p) => p.id));
+    const existingMap = new Map(existing.map((p) => [p.id, p]));
 
     for (const st of starters) {
-      if (!existingIds.has(st.id)) {
+      const prev = existingMap.get(st.id);
+      if (!prev) {
         await savePaper({
           ...st,
           staticPdfUrl: st.staticPdfUrl
             ? `${base}${st.staticPdfUrl.replace(/^\/+/, '')}`
             : undefined,
           isStarter: true,
+        });
+      } else if ((!prev.questions || prev.questions.length === 0) && st.questions?.length) {
+        await savePaper({
+          ...prev,
+          questions: st.questions,
         });
       }
     }
