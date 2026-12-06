@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Check, Copy, Link2, Plus, Trash2, Users } from 'lucide-react';
+import { Check, Copy, Link2, Plus, QrCode, Trash2, Users } from 'lucide-react';
 import type { StudentProfile } from '../types/olympiad';
+import { QrCodeModal } from './QrCodeModal';
 
 interface ParentKidsTabProps {
   students: StudentProfile[];
@@ -18,6 +19,7 @@ export const ParentKidsTab: React.FC<ParentKidsTabProps> = ({
   const [kidPin, setKidPin] = useState('2025');
   const [saving, setSaving] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [qrStudent, setQrStudent] = useState<StudentProfile | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,18 +88,26 @@ export const ParentKidsTab: React.FC<ParentKidsTabProps> = ({
                 <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
                   <button
                     type="button"
+                    onClick={() => setQrStudent(stu)}
+                    className="btn-3d inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-violet-600 border-b-4 border-violet-800 text-white text-xs font-bold cursor-pointer"
+                  >
+                    <QrCode className="w-3.5 h-3.5" />
+                    Show iPad QR
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => void handleCopyInvite(stu)}
                     className="btn-3d flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 border-b-4 border-indigo-800 text-white text-xs font-bold cursor-pointer"
                   >
                     {copiedId === stu.id ? (
                       <>
                         <Check className="w-3.5 h-3.5" />
-                        1-Tap iPad Link Copied!
+                        Link Copied!
                       </>
                     ) : (
                       <>
                         <Link2 className="w-3.5 h-3.5" />
-                        Copy 1-Tap iPad Login Link
+                        Copy iPad Link
                       </>
                     )}
                   </button>
@@ -111,7 +121,7 @@ export const ParentKidsTab: React.FC<ParentKidsTabProps> = ({
                     className="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
-                    {copiedId === `${stu.id}-code` ? 'Copied!' : 'Copy Code'}
+                    {copiedId === `${stu.id}-code` ? 'Copied!' : 'Code'}
                   </button>
                 </div>
               </div>
@@ -185,6 +195,17 @@ export const ParentKidsTab: React.FC<ParentKidsTabProps> = ({
           {saving ? 'Creating Profile…' : 'Create iPad Login Code'}
         </button>
       </form>
+
+      <QrCodeModal
+        open={Boolean(qrStudent)}
+        title={`${qrStudent?.name || 'Student'}'s iPad Login QR`}
+        subtitle="Point the iPad or tablet camera at this QR code. Their Family Code fills in automatically—they only tap their 4-digit PIN!"
+        url={qrStudent ? getMagicLink(qrStudent.accessCodeDisplay) : ''}
+        badgeText={qrStudent ? `Code: ${qrStudent.accessCodeDisplay}` : undefined}
+        helperTip="For safety, the 4-digit PIN is never stored in the QR code."
+        onClose={() => setQrStudent(null)}
+      />
     </section>
   );
 };
+

@@ -11,6 +11,7 @@ import { PrintableOmr } from './components/PrintableOmr';
 import { ResultReport } from './components/ResultReport';
 import { clearSession, loadSession, saveSession } from './lib/auth';
 import {
+  finalizeParentRedirectSignIn,
   loadLocalCloudStudentSession,
   signOutCloud,
 } from './lib/cloudStore';
@@ -84,6 +85,7 @@ export const App: React.FC = () => {
     });
 
     (async () => {
+      await finalizeParentRedirectSignIn();
       await ensureStarterPapersSeeded();
       await refreshLocalData();
       if (active) {

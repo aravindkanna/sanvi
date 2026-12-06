@@ -1,8 +1,10 @@
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   signInAnonymously,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -68,10 +70,34 @@ export function clearLocalCloudStudentSession(): void {
 
 /* ==================== AUTH ==================== */
 
-export async function signInParentWithGoogle(): Promise<User> {
-  const cred = await signInWithPopup(auth, googleProvider);
-  await ensureFamilyProfile(cred.user);
-  return cred.user;
+export async function signInParentWithGoogle(): Promise<User | null> {
+  try {
+    const cred = await signInWithPopup(auth, googleProvider);
+    await ensureFamilyProfile(cred.user);
+    return cred.user;
+  } catch (err) {
+    const code = (err as { code?: string })?.code || '';
+    // On mobile browsers where popups are blocked or unsupported, seamlessly fall back to redirect
+    if (
+      code === 'auth/popup-blocked' ||
+      code === 'auth/operation-not-supported-in-this-environment'
+    ) {
+      await signInWithRedirect(auth, googleProvider);
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function finalizeParentRedirectSignIn(): Promise<void> {
+  try {
+    const res = await getRedirectResult(auth);
+    if (res?.user && !res.user.isAnonymous) {
+      await ensureFamilyProfile(res.user);
+    }
+  } catch {
+    // ignore if no redirect pending
+  }
 }
 
 export async function signInParentEmail(email: string, password: string): Promise<User> {

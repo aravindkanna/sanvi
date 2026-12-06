@@ -8,9 +8,11 @@ import {
   ExternalLink,
   FileUp,
   KeyRound,
+  QrCode,
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { QrCodeModal } from './QrCodeModal';
 import {
   estimateQuestionsPayloadBytes,
   extractAnswerKeyFromPhoto,
@@ -56,6 +58,12 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
   const [showManualJson, setShowManualJson] = useState(false);
   const [manualJson, setManualJson] = useState('');
   const [copiedPrompt, setCopiedPrompt] = useState(false);
+  const [showPhoneQr, setShowPhoneQr] = useState(false);
+
+  const phoneScannerUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}?role=parent&action=new`
+      : '';
 
   // Sync async-loaded Gemini key from Firestore cleanly without losing edits
   useEffect(() => {
@@ -247,9 +255,22 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <label className="btn-3d inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-violet-600 border-b-4 border-violet-800 text-white text-xs sm:text-sm font-bold cursor-pointer hover:bg-violet-700">
+            <Camera className="w-4 h-4" />
+            Snap Page (Camera)
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              disabled={extracting}
+              className="hidden"
+              onChange={(e) => void handleFilesSelected(e)}
+            />
+          </label>
+
           <label className="btn-3d inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 border-b-4 border-indigo-800 text-white text-xs sm:text-sm font-bold cursor-pointer hover:bg-indigo-700">
             <Sparkles className="w-4 h-4" />
-            Choose PDF or Book Photos
+            Choose Photos / PDF
             <input
               type="file"
               accept="image/*,application/pdf,.pdf"
@@ -262,15 +283,25 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
 
           <label className="btn-3d inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-600 border-b-4 border-emerald-800 text-white text-xs font-bold cursor-pointer hover:bg-emerald-700">
             <Camera className="w-4 h-4" />
-            Snap Answer Key Photo
+            Snap Answer Key
             <input
               type="file"
               accept="image/*"
+              capture="environment"
               disabled={extracting}
               className="hidden"
               onChange={(e) => void handleAnswerKeyPhoto(e)}
             />
           </label>
+
+          <button
+            type="button"
+            onClick={() => setShowPhoneQr(true)}
+            className="btn-3d hidden sm:inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-white border-2 border-indigo-200 border-b-4 text-indigo-800 text-xs font-bold hover:bg-indigo-50 cursor-pointer"
+          >
+            <QrCode className="w-4 h-4" />
+            Use Phone Camera (QR)
+          </button>
         </div>
 
         {extracting && (
@@ -500,6 +531,14 @@ export const BookPhotoExtractor: React.FC<BookPhotoExtractorProps> = ({
           </div>
         </div>
       )}
+      <QrCodeModal
+        open={showPhoneQr}
+        title="Scan Workbook on Your Phone"
+        subtitle="Point your phone camera at this QR code to open the mobile book scanner directly—no typing needed!"
+        url={phoneScannerUrl}
+        helperTip="Snap pages on your phone, tap Save & Assign, and the test syncs straight back here and to your child's iPad."
+        onClose={() => setShowPhoneQr(false)}
+      />
     </div>
   );
 };

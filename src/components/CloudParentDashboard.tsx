@@ -83,6 +83,20 @@ export const CloudParentDashboard: React.FC<CloudParentDashboardProps> = ({
   const gradingInFlightRef = useRef<Set<string>>(new Set());
   const starterBackfillRanRef = useRef(false);
 
+  // Honor QR deep-link (?action=new) by landing straight on the Add Test / Camera wizard
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('action') === 'new') {
+        setTab('papers');
+        setWizardOpen(true);
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   useEffect(() => {
     void getParentGeminiKey(user.uid).then(setGeminiKey).catch(() => {});
     const unsubPapers = subscribeParentPapers(user.uid, setPapers);

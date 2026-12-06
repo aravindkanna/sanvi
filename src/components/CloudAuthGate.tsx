@@ -41,6 +41,16 @@ function getInitialCodeFromUrl(): string {
   return '';
 }
 
+function getInitialRoleFromUrl(): 'student' | 'parent' {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('role') === 'parent') return 'parent';
+  } catch {
+    // ignore
+  }
+  return 'student';
+}
+
 export const CloudAuthGate: React.FC<CloudAuthGateProps> = ({
   settings,
   onLocalUnlock,
@@ -48,7 +58,7 @@ export const CloudAuthGate: React.FC<CloudAuthGateProps> = ({
   onCloudStudentUnlock,
 }) => {
   const initialUrlCode = getInitialCodeFromUrl();
-  const [mode, setMode] = useState<'student' | 'parent' | 'offline'>('student');
+  const [mode, setMode] = useState<'student' | 'parent' | 'offline'>(getInitialRoleFromUrl);
   const [showGuide, setShowGuide] = useState(false);
 
   // Student cloud login

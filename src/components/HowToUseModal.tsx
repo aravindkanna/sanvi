@@ -237,3 +237,4 @@ export const HowToUseModal: React.FC<HowToUseModalProps> = ({
     </div>
   );
 };
+
