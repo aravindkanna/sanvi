@@ -1,0 +1,2578 @@
+[
+  {
+    "id": "starter-imo-c5-mock1",
+    "title": "SOF IMO Class 5 - Starter Practice Mock #1",
+    "subject": "IMO",
+    "classLevel": 5,
+    "year": "2026 Starter",
+    "level": "Practice",
+    "questionCount": 50,
+    "durationMinutes": 60,
+    "sections": [
+      {
+        "name": "Logical Reasoning",
+        "startQ": 1,
+        "endQ": 15,
+        "marksPerQ": 1
+      },
+      {
+        "name": "Mathematical Reasoning",
+        "startQ": 16,
+        "endQ": 35,
+        "marksPerQ": 1
+      },
+      {
+        "name": "Everyday Mathematics",
+        "startQ": 36,
+        "endQ": 45,
+        "marksPerQ": 1
+      },
+      {
+        "name": "Achievers Section",
+        "startQ": 46,
+        "endQ": 50,
+        "marksPerQ": 3,
+        "isAchievers": true
+      }
+    ],
+    "answerKey": {
+      "1": "C",
+      "2": "A",
+      "3": "D",
+      "4": "B",
+      "5": "B",
+      "6": "B",
+      "7": "B",
+      "8": "B",
+      "9": "A",
+      "10": "B",
+      "11": "C",
+      "12": "C",
+      "13": "B",
+      "14": "C",
+      "15": "B",
+      "16": "C",
+      "17": "A",
+      "18": "C",
+      "19": "C",
+      "20": "B",
+      "21": "A",
+      "22": "B",
+      "23": "C",
+      "24": "B",
+      "25": "C",
+      "26": "B",
+      "27": "B",
+      "28": "C",
+      "29": "C",
+      "30": "B",
+      "31": "A",
+      "32": "C",
+      "33": "C",
+      "34": "C",
+      "35": "C",
+      "36": "C",
+      "37": "B",
+      "38": "B",
+      "39": "C",
+      "40": "C",
+      "41": "C",
+      "42": "C",
+      "43": "B",
+      "44": "B",
+      "45": "C",
+      "46": "B",
+      "47": "B",
+      "48": "A",
+      "49": "B",
+      "50": "D"
+    },
+    "explanations": {
+      "1": "These are consecutive perfect squares: 2^2=4, 3^2=9, 4^2=16, 5^2=25, 6^2=36, so next is 7^2 = 49.",
+      "2": "Each letter shifts forward by +1 in the alphabet: D->E, O->P, G->H, giving EPH.",
+      "3": "Triangle, Square, and Circle are 2D flat shapes, whereas Cube is a 3D solid shape.",
+      "4": "Starting North, one right turn faces East, and a second right turn faces South.",
+      "5": "Position from right = Total - Position from left + 1 = 25 - 9 + 1 = 17th.",
+      "6": "Pairs skip one letter between them: AB (skip C) DE (skip F) GH (skip I) JK (skip L) MN.",
+      "7": "E is the 5th letter and Q is the 17th letter. Midway = (5 + 17) / 2 = 11th letter, which is K.",
+      "8": "The rule doubles the sum: (3+4)x2 = 14, (5+2)x2 = 14, (6+3)x2 = 18, so (7+4)x2 = 22.",
+      "9": "In a vertical mirror, the hour hand pointing at 3 reflects horizontally to 9, showing 9:00.",
+      "10": "Mondays are 3, 10, 17. Counting 3 days after Monday the 17th gives Thursday the 20th.",
+      "11": "Three words can be formed: ATE, EAT, and TEA.",
+      "12": "Each term increases by +6: 23 + 6 = 29, and 29 + 6 = 35.",
+      "13": "Meera's grandfather's only son is Meera's father, and his son is Meera's brother.",
+      "14": "12, 18, 24, and 36 are all multiples of 6, while 31 is a prime number.",
+      "15": "Replacing the symbols gives 6 x 4 + 5 = 24 + 5 = 29.",
+      "16": "7 is in the ten-thousands place, so its place value is 7 x 10,000 = 70,000.",
+      "17": "90 is XC and 4 is IV, so 94 = XCIV.",
+      "18": "Factors of 24: 1,2,3,4,6,8,12,24. Factors of 36: 1,2,3,4,6,9,12,18,36. Greatest common factor is 12.",
+      "19": "Multiples of 15: 15, 30, 45, 60. Since 60 is divisible by 12, LCM(12, 15) = 60.",
+      "20": "Convert 3/4 to 6/8. Then 6/8 + 5/8 = 11/8.",
+      "21": "0.45 = 45/100. Dividing numerator and denominator by 5 gives 9/20.",
+      "22": "Perimeter = 2 x (length + breadth) = 2 x (14 + 9) = 2 x 23 = 46 cm.",
+      "23": "Side = 36 / 4 = 9 cm. Area = side x side = 9 x 9 = 81 sq cm.",
+      "24": "Angles in a triangle add up to 180 deg. Third angle = 180 - (55 + 65) = 60 deg.",
+      "25": "The hundreds digit is 6 (>= 5), so we round up from 48,000 to 49,000.",
+      "26": "By BODMAS, multiply first: 15 x 4 = 60. Then 120 - 60 + 10 = 70.",
+      "27": "The primes between 10 and 30 are 11, 13, 17, 19, 23, and 29 — a total of 6 primes.",
+      "28": "1 kg = 1,000 g, so 3.25 x 1,000 = 3,250 g.",
+      "29": "25% is 1/4, and 160 / 4 = 40.",
+      "30": "Sum = 12 + 18 + 24 + 26 = 80. Average = 80 / 4 = 20.",
+      "31": "Smallest 3-digit number is 100; largest 1-digit prime is 7. Product = 100 x 7 = 700.",
+      "32": "Converting to denominator 60: 2/3=40/60, 3/5=36/60, 5/6=50/60, 7/12=35/60. Largest is 5/6.",
+      "33": "An angle greater than 90 deg and less than 180 deg is an obtuse angle.",
+      "34": "457 = 9 x 50 + 7 (and sum of digits 4+5+7=16, 16 mod 9 = 7). Remainder is 7.",
+      "35": "Volume = length x breadth x height = 5 x 4 x 3 = 60 cu cm.",
+      "36": "Total pencils = 24 x 15 = 24 x 10 + 24 x 5 = 240 + 120 = 360.",
+      "37": "Total cost = (3 x 45) + 25 = 135 + 25 = Rs. 160. Change = 200 - 160 = Rs. 40.",
+      "38": "From 8:45 AM to 10:45 AM is 2 hours; from 10:45 AM to 11:20 AM is 35 minutes. Total = 2 hr 35 min.",
+      "39": "One round (perimeter) = 4 x 25 = 100 m. Two rounds = 2 x 100 = 200 m.",
+      "40": "Remaining fraction = 1 - 2/5 = 3/5. Liters needed = (3/5) x 180 = 3 x 36 = 108 L.",
+      "41": "Distance = speed x time = 18 x 2.5 = 45 km.",
+      "42": "12 - 4 = 8 tins remain. Each tin has 144 / 12 = 12 cookies. Remaining = 8 x 12 = 96 cookies.",
+      "43": "14 + 11 - 7 = 25 - 7 = 18 deg C.",
+      "44": "4.5 m = 450 cm. Number of pieces = 450 / 30 = 15.",
+      "45": "Students playing chess = (3/8) x 40 = 15. Students not playing chess = 40 - 15 = 25.",
+      "46": "Hundreds digit = 6, so tens + ones = 15 - 6 = 9. With tens = 2 x ones, 3 x ones = 9 => ones = 3, tens = 6. Number = 663.",
+      "47": "LCM(6, 8, 12) = 24 minutes. Adding 24 minutes to 9:00 AM gives 9:24 AM.",
+      "48": "Inner length = 30 - 4 = 26 m, inner width = 20 - 4 = 16 m. Inner area = 26 x 16 = 416 sq m.",
+      "49": "Subtracting the two equations: 2 bananas = 16 => 1 banana = Rs. 8. Then 2 apples = 30 - 8 = 22 => 1 apple = Rs. 11. Total = 11 + 8 = Rs. 19.",
+      "50": "Count by size: nine 1x1 squares + four 2x2 squares + one 3x3 square = 9 + 4 + 1 = 14 squares."
+    },
+    "questions": [
+      {
+        "q": 1,
+        "prompt": "Find the next number in the series: 4, 9, 16, 25, 36, ?",
+        "options": [
+          "42",
+          "48",
+          "49",
+          "54"
+        ]
+      },
+      {
+        "q": 2,
+        "prompt": "If CAT is coded as DBU, how is DOG coded in the same language?",
+        "options": [
+          "EPH",
+          "EPG",
+          "DPH",
+          "FQI"
+        ]
+      },
+      {
+        "q": 3,
+        "prompt": "Find the odd one out: Triangle, Square, Circle, Cube.",
+        "options": [
+          "Triangle",
+          "Square",
+          "Circle",
+          "Cube"
+        ]
+      },
+      {
+        "q": 4,
+        "prompt": "Sanvi walks 6 m North, turns right and walks 4 m, then turns right again and walks 6 m. Which direction is she facing now?",
+        "options": [
+          "North",
+          "South",
+          "East",
+          "West"
+        ]
+      },
+      {
+        "q": 5,
+        "prompt": "In a row of 25 students, Aarav is 9th from the left end. What is his position from the right end?",
+        "options": [
+          "16th",
+          "17th",
+          "18th",
+          "15th"
+        ]
+      },
+      {
+        "q": 6,
+        "prompt": "Complete the pattern: AB, DE, GH, JK, ?",
+        "options": [
+          "LM",
+          "MN",
+          "NO",
+          "KL"
+        ]
+      },
+      {
+        "q": 7,
+        "prompt": "Which letter appears exactly midway between E and Q in the English alphabet?",
+        "options": [
+          "J",
+          "K",
+          "L",
+          "M"
+        ]
+      },
+      {
+        "q": 8,
+        "prompt": "If 3 + 4 = 14, 5 + 2 = 14, and 6 + 3 = 18, then what is 7 + 4 in this puzzle?",
+        "options": [
+          "20",
+          "22",
+          "24",
+          "28"
+        ]
+      },
+      {
+        "q": 9,
+        "prompt": "What is the mirror image of the clock time 3:00 when viewed in a vertical mirror?",
+        "options": [
+          "9:00",
+          "6:00",
+          "12:00",
+          "3:30"
+        ]
+      },
+      {
+        "q": 10,
+        "prompt": "If Monday falls on the 3rd of a month, what day of the week will the 20th of that month be?",
+        "options": [
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday"
+        ]
+      },
+      {
+        "q": 11,
+        "prompt": "How many meaningful English words can be formed using each letter of T, A, E once?",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      {
+        "q": 12,
+        "prompt": "Find the missing number: 5, 11, 17, 23, ?, 35.",
+        "options": [
+          "27",
+          "28",
+          "29",
+          "30"
+        ]
+      },
+      {
+        "q": 13,
+        "prompt": "Pointing to a photograph, Meera says, \"He is the son of my grandfather's only son.\" How is the boy related to Meera?",
+        "options": [
+          "Cousin",
+          "Brother",
+          "Uncle",
+          "Father"
+        ]
+      },
+      {
+        "q": 14,
+        "prompt": "Which number does NOT belong in the group: 12, 18, 24, 31, 36?",
+        "options": [
+          "12",
+          "18",
+          "31",
+          "36"
+        ]
+      },
+      {
+        "q": 15,
+        "prompt": "If \"+\" means \"multiply\" and \"-\" means \"add\", find the value of 6 + 4 - 5.",
+        "options": [
+          "15",
+          "29",
+          "19",
+          "25"
+        ]
+      },
+      {
+        "q": 16,
+        "prompt": "What is the place value of 7 in the number 4,78,521?",
+        "options": [
+          "700",
+          "7,000",
+          "70,000",
+          "7,00,000"
+        ]
+      },
+      {
+        "q": 17,
+        "prompt": "Write the Roman numeral for 94.",
+        "options": [
+          "XCIV",
+          "LXIV",
+          "XCVI",
+          "ICV"
+        ]
+      },
+      {
+        "q": 18,
+        "prompt": "Find the HCF (Highest Common Factor) of 24 and 36.",
+        "options": [
+          "6",
+          "8",
+          "12",
+          "18"
+        ]
+      },
+      {
+        "q": 19,
+        "prompt": "Find the LCM (Least Common Multiple) of 12 and 15.",
+        "options": [
+          "30",
+          "45",
+          "60",
+          "90"
+        ]
+      },
+      {
+        "q": 20,
+        "prompt": "Simplify the fraction: 3/4 + 5/8.",
+        "options": [
+          "8/12",
+          "11/8",
+          "9/8",
+          "13/8"
+        ]
+      },
+      {
+        "q": 21,
+        "prompt": "What is 0.45 expressed as a fraction in simplest form?",
+        "options": [
+          "9/20",
+          "4/5",
+          "9/25",
+          "11/20"
+        ]
+      },
+      {
+        "q": 22,
+        "prompt": "Find the perimeter of a rectangle with length 14 cm and breadth 9 cm.",
+        "options": [
+          "23 cm",
+          "46 cm",
+          "126 cm",
+          "44 cm"
+        ]
+      },
+      {
+        "q": 23,
+        "prompt": "What is the area of a square whose perimeter is 36 cm?",
+        "options": [
+          "36 sq cm",
+          "72 sq cm",
+          "81 sq cm",
+          "144 sq cm"
+        ]
+      },
+      {
+        "q": 24,
+        "prompt": "Two angles of a triangle measure 55 deg and 65 deg. What is the measure of the third angle?",
+        "options": [
+          "50 deg",
+          "60 deg",
+          "70 deg",
+          "80 deg"
+        ]
+      },
+      {
+        "q": 25,
+        "prompt": "Round 48,672 to the nearest thousand.",
+        "options": [
+          "48,000",
+          "48,700",
+          "49,000",
+          "50,000"
+        ]
+      },
+      {
+        "q": 26,
+        "prompt": "Evaluate: 120 - 15 x 4 + 10.",
+        "options": [
+          "430",
+          "70",
+          "50",
+          "80"
+        ]
+      },
+      {
+        "q": 27,
+        "prompt": "How many prime numbers lie between 10 and 30?",
+        "options": [
+          "5",
+          "6",
+          "7",
+          "8"
+        ]
+      },
+      {
+        "q": 28,
+        "prompt": "Convert 3.25 kilograms into grams.",
+        "options": [
+          "325 g",
+          "3,025 g",
+          "3,250 g",
+          "32,500 g"
+        ]
+      },
+      {
+        "q": 29,
+        "prompt": "What is 25% of 160?",
+        "options": [
+          "30",
+          "35",
+          "40",
+          "45"
+        ]
+      },
+      {
+        "q": 30,
+        "prompt": "Find the average of 12, 18, 24, and 26.",
+        "options": [
+          "18",
+          "20",
+          "21",
+          "22"
+        ]
+      },
+      {
+        "q": 31,
+        "prompt": "What is the product of the smallest 3-digit number and the largest 1-digit prime number?",
+        "options": [
+          "700",
+          "900",
+          "777",
+          "999"
+        ]
+      },
+      {
+        "q": 32,
+        "prompt": "Which of the following fractions is the largest: 2/3, 3/5, 5/6, 7/12?",
+        "options": [
+          "2/3",
+          "3/5",
+          "5/6",
+          "7/12"
+        ]
+      },
+      {
+        "q": 33,
+        "prompt": "An angle measuring 135 deg is classified as which type of angle?",
+        "options": [
+          "Acute angle",
+          "Right angle",
+          "Obtuse angle",
+          "Reflex angle"
+        ]
+      },
+      {
+        "q": 34,
+        "prompt": "What is the remainder when 457 is divided by 9?",
+        "options": [
+          "5",
+          "6",
+          "7",
+          "8"
+        ]
+      },
+      {
+        "q": 35,
+        "prompt": "Find the volume of a cuboid of length 5 cm, breadth 4 cm, and height 3 cm.",
+        "options": [
+          "12 cu cm",
+          "47 cu cm",
+          "60 cu cm",
+          "94 cu cm"
+        ]
+      },
+      {
+        "q": 36,
+        "prompt": "A box holds 24 pencils. How many pencils are there in 15 such boxes?",
+        "options": [
+          "340",
+          "350",
+          "360",
+          "380"
+        ]
+      },
+      {
+        "q": 37,
+        "prompt": "Riya bought 3 notebooks at Rs. 45 each and a pen for Rs. 25. If she gave Rs. 200, how much change did she receive?",
+        "options": [
+          "Rs. 30",
+          "Rs. 40",
+          "Rs. 45",
+          "Rs. 50"
+        ]
+      },
+      {
+        "q": 38,
+        "prompt": "A train leaves Station A at 8:45 AM and arrives at Station B at 11:20 AM. How long did the journey take?",
+        "options": [
+          "2 hr 25 min",
+          "2 hr 35 min",
+          "3 hr 15 min",
+          "2 hr 45 min"
+        ]
+      },
+      {
+        "q": 39,
+        "prompt": "A farmer wants to fence a square garden of side 25 m with 2 rounds of wire. What total length of wire is needed?",
+        "options": [
+          "100 m",
+          "150 m",
+          "200 m",
+          "250 m"
+        ]
+      },
+      {
+        "q": 40,
+        "prompt": "A water tank holds 180 liters. If 2/5 of the tank is full, how many more liters are needed to fill it completely?",
+        "options": [
+          "72 L",
+          "96 L",
+          "108 L",
+          "120 L"
+        ]
+      },
+      {
+        "q": 41,
+        "prompt": "A cyclist rides at a steady speed of 18 km/h. How far will she travel in 2 hours and 30 minutes?",
+        "options": [
+          "36 km",
+          "42 km",
+          "45 km",
+          "48 km"
+        ]
+      },
+      {
+        "q": 42,
+        "prompt": "A baker made 144 cookies and packed them equally into 12 tins. If 4 tins were sold, how many cookies remain?",
+        "options": [
+          "48",
+          "84",
+          "96",
+          "108"
+        ]
+      },
+      {
+        "q": 43,
+        "prompt": "The temperature at 6 AM was 14 deg C. By 2 PM it rose by 11 deg C, and by 9 PM it dropped by 7 deg C. What was the temperature at 9 PM?",
+        "options": [
+          "16 deg C",
+          "18 deg C",
+          "20 deg C",
+          "22 deg C"
+        ]
+      },
+      {
+        "q": 44,
+        "prompt": "A ribbon is 4.5 m long. It is cut into equal pieces of length 30 cm each. How many pieces are obtained?",
+        "options": [
+          "12",
+          "15",
+          "18",
+          "20"
+        ]
+      },
+      {
+        "q": 45,
+        "prompt": "In a class of 40 students, 3/8 of the students play chess. How many students do NOT play chess?",
+        "options": [
+          "15",
+          "20",
+          "25",
+          "30"
+        ]
+      },
+      {
+        "q": 46,
+        "prompt": "A 3-digit number has 6 in the hundreds place. Its tens digit is twice its ones digit, and the sum of all three digits is 15. What is the number?",
+        "options": [
+          "645",
+          "663",
+          "681",
+          "636"
+        ]
+      },
+      {
+        "q": 47,
+        "prompt": "Three bells ring together at 9:00 AM. After that, they ring every 6 min, 8 min, and 12 min respectively. When will all three bells next ring together?",
+        "options": [
+          "9:18 AM",
+          "9:24 AM",
+          "9:36 AM",
+          "9:48 AM"
+        ]
+      },
+      {
+        "q": 48,
+        "prompt": "A rectangular park is 30 m long and 20 m wide. A 2 m wide walking path runs INSIDE along all four sides. What is the area of the inner grass region?",
+        "options": [
+          "416 sq m",
+          "448 sq m",
+          "500 sq m",
+          "600 sq m"
+        ]
+      },
+      {
+        "q": 49,
+        "prompt": "If 2 apples + 3 bananas = Rs. 46 and 2 apples + 1 banana = Rs. 30, find the cost of 1 apple + 1 banana.",
+        "options": [
+          "Rs. 17",
+          "Rs. 19",
+          "Rs. 21",
+          "Rs. 23"
+        ]
+      },
+      {
+        "q": 50,
+        "prompt": "How many squares of all sizes can be counted inside a standard 3 x 3 grid of small unit squares?",
+        "options": [
+          "9",
+          "10",
+          "13",
+          "14"
+        ]
+      }
+    ],
+    "staticPdfUrl": "starter/imo-class-5-starter-mock-1.pdf",
+    "sourceNote": "Built-in original Olympiad Prep Studio practice mock (100% verified solutions).",
+    "isStarter": true,
+    "createdAt": "2026-12-05T00:00:00.000Z"
+  },
+  {
+    "id": "starter-imo-c6-mock1",
+    "title": "SOF IMO Class 6 - Starter Practice Mock #1",
+    "subject": "IMO",
+    "classLevel": 6,
+    "year": "2026 Starter",
+    "level": "Practice",
+    "questionCount": 50,
+    "durationMinutes": 60,
+    "sections": [
+      {
+        "name": "Logical Reasoning",
+        "startQ": 1,
+        "endQ": 15,
+        "marksPerQ": 1
+      },
+      {
+        "name": "Mathematical Reasoning",
+        "startQ": 16,
+        "endQ": 35,
+        "marksPerQ": 1
+      },
+      {
+        "name": "Everyday Mathematics",
+        "startQ": 36,
+        "endQ": 45,
+        "marksPerQ": 1
+      },
+      {
+        "name": "Achievers Section",
+        "startQ": 46,
+        "endQ": 50,
+        "marksPerQ": 3,
+        "isAchievers": true
+      }
+    ],
+    "answerKey": {
+      "1": "C",
+      "2": "A",
+      "3": "C",
+      "4": "B",
+      "5": "C",
+      "6": "B",
+      "7": "B",
+      "8": "C",
+      "9": "B",
+      "10": "B",
+      "11": "B",
+      "12": "B",
+      "13": "C",
+      "14": "B",
+      "15": "C",
+      "16": "B",
+      "17": "B",
+      "18": "C",
+      "19": "A",
+      "20": "B",
+      "21": "B",
+      "22": "A",
+      "23": "C",
+      "24": "C",
+      "25": "B",
+      "26": "C",
+      "27": "A",
+      "28": "C",
+      "29": "B",
+      "30": "A",
+      "31": "B",
+      "32": "C",
+      "33": "B",
+      "34": "C",
+      "35": "B",
+      "36": "C",
+      "37": "B",
+      "38": "B",
+      "39": "B",
+      "40": "B",
+      "41": "B",
+      "42": "B",
+      "43": "C",
+      "44": "C",
+      "45": "C",
+      "46": "C",
+      "47": "B",
+      "48": "C",
+      "49": "C",
+      "50": "C"
+    },
+    "explanations": {
+      "1": "Each term is (previous x 2) + 1: 63 x 2 + 1 = 127.",
+      "2": "Each letter moves +1 forward: M->N, A->B, T->U, H->I, S->T => NBUIT.",
+      "3": "27=3^3, 64=4^3, 125=5^3, 216=6^3 are perfect cubes, while 144=12^2 is not a perfect cube.",
+      "4": "He moves 10 m East, 6 m North, and 10 m West, ending exactly 6 m North of the start.",
+      "5": "Rank from bottom = 38 - 12 + 1 = 27th.",
+      "6": "A book is made up of pages (which are also called leaves); similarly a tree bears leaves.",
+      "7": "First letter goes forward (A,B,C,D,E) and second goes backward (Z,Y,X,W,V), giving EV.",
+      "8": "Rule: a * b = a^2 + b^2. Check: 2^2+3^2=13, 4^2+5^2=41, so 3^2+6^2 = 9 + 36 = 45.",
+      "9": "In a 3x3x3 cube, only the single centermost cube (1x1x1) has 0 painted faces.",
+      "10": "Today is Thursday. 10 days = 1 week + 3 days. Thursday + 3 days = Sunday.",
+      "11": "Differences are +4, +6, +8, +10, +12 (or n(n+1): 6x7 = 42). Next is 30 + 12 = 42.",
+      "12": "Order from left to right: D, A, B, E, C. The middle (3rd) person is B.",
+      "13": "There are 4 small quarter-triangles plus 4 larger half-square triangles = 8 triangles total.",
+      "14": "M(13) + A(1) + T(20) + H(8) = 42.",
+      "15": "Each hour mark spans 360 / 12 = 30 deg. At 4:00, 4 x 30 deg = 120 deg.",
+      "16": "(-18) + 25 = 7, and subtracting -7 adds 7: 7 + 7 = 14.",
+      "17": "2,316 ends in 16 (divisible by 4) and its digit sum is 2+3+1+6=12 (divisible by 3).",
+      "18": "3x = 28 - 7 = 21, so x = 21 / 3 = 7.",
+      "19": "Divide both terms by their HCF (15): 45/15 = 3 and 75/15 = 5 => 3 : 5.",
+      "20": "In proportion, 8 x 18 = 12 x x => 144 = 12x => x = 12.",
+      "21": "(2/3) x (9/10) = 18/30 = 3/5. Then 3/5 + 2/5 = 5/5 = 1.",
+      "22": "84 = 2^2 x 3 x 7. Distinct prime factors are 2, 3, and 7, whose sum is 2 + 3 + 7 = 12.",
+      "23": "A hexagon has 6 equal sides, so side = 54 / 6 = 9 cm.",
+      "24": "Supplementary angles sum to 180 deg. Supplement = 180 - 68 = 112 deg.",
+      "25": "Multiply numerator and denominator by 10: 126 / 3 = 42.",
+      "26": "An equilateral triangle has 3 lines of symmetry, one from each vertex to the opposite midpoint.",
+      "27": "Area = (1/2) x base x height = (1/2) x 12 x 7 = 42 sq cm.",
+      "28": "HCF x LCM of two numbers always equals their product: 16 x 24 = 384.",
+      "29": "2^4 = 16, 3^3 = 27, 5^2 = 25. So 16 + 27 - 25 = 43 - 25 = 18.",
+      "30": "-4 - 9 = -13.",
+      "31": "Half-perimeter = 30 cm, so breadth = 30 - 18 = 12 cm. Area = 18 x 12 = 216 sq cm.",
+      "32": "(3 / 8) x 100 = 300 / 8 = 37.5%.",
+      "33": "A cuboid has 6 faces, 12 edges, and 8 vertices.",
+      "34": "First 5 multiples of 6 are 6, 12, 18, 24, 30. Their mean is the middle value, 18.",
+      "35": "Cost of 1 notebook = 175 / 5 = Rs. 35. Cost of 8 notebooks = 8 x 35 = Rs. 280.",
+      "36": "Total parts = 4 + 5 = 9. Larger share = (5/9) x 450 = 5 x 50 = Rs. 250.",
+      "37": "Discount = 15% of 1,200 = Rs. 180. Selling price = 1,200 - 180 = Rs. 1,020.",
+      "38": "Speed = Distance / Time = 210 / 3.5 = 420 / 7 = 60 km/h.",
+      "39": "Total books = 240 + 360 = 600. Science percentage = (240 / 600) x 100 = 40%.",
+      "40": "Floor area = 600 cm x 450 cm = 270,000 sq cm. One tile = 30 x 30 = 900 sq cm. Tiles = 270,000 / 900 = 300.",
+      "41": "5 - 8 + 6 = -3 + 6 = 3rd floor.",
+      "42": "Total parts = 5. Water = (2/5) x 2.5 L = 1.0 L.",
+      "43": "Pages read = 18 x 9 = 162. Total pages = 162 + 38 = 200.",
+      "44": "Total selling price = 20 x 95 = Rs. 1,900. Profit = 1,900 - 1,600 = Rs. 300.",
+      "45": "The greatest possible equal length is HCF(24, 36, 60) = 12 m.",
+      "46": "Let them be n-2, n, n+2. Their sum 3n = 81 => n = 27. Largest integer = 27 + 2 = 29.",
+      "47": "Combined rate = 1/6 + 1/12 = 3/12 = 1/4 tank per hour. Time to fill = 4 hours.",
+      "48": "Let c = correct, 30 - c = wrong. 4c - (30 - c) = 85 => 5c = 115 => c = 23.",
+      "49": "New side = 1.2s, so new area = (1.2s)^2 = 1.44s^2, which is a 44% increase.",
+      "50": "LCM(12, 15, 20) = 60. Adding the common remainder 5 gives 60 + 5 = 65."
+    },
+    "questions": [
+      {
+        "q": 1,
+        "prompt": "Find the next term in the series: 3, 7, 15, 31, 63, ?",
+        "options": [
+          "95",
+          "125",
+          "127",
+          "129"
+        ]
+      },
+      {
+        "q": 2,
+        "prompt": "In a code language, SCIENCE is written as TDJFODF. How is MATHS written in the same code?",
+        "options": [
+          "NBUIT",
+          "NBUHS",
+          "LZSGQ",
+          "MBVJT"
+        ]
+      },
+      {
+        "q": 3,
+        "prompt": "Find the odd number out: 27, 64, 125, 144, 216.",
+        "options": [
+          "27",
+          "64",
+          "144",
+          "216"
+        ]
+      },
+      {
+        "q": 4,
+        "prompt": "Rohan walks 10 m East, turns left and walks 6 m, then turns left and walks 10 m. How far is he from his starting point?",
+        "options": [
+          "4 m",
+          "6 m",
+          "10 m",
+          "16 m"
+        ]
+      },
+      {
+        "q": 5,
+        "prompt": "In a class of 38 students, Priya ranks 12th from the top. What is her rank from the bottom?",
+        "options": [
+          "25th",
+          "26th",
+          "27th",
+          "28th"
+        ]
+      },
+      {
+        "q": 6,
+        "prompt": "Complete the analogy: Book : Pages :: Tree : ?",
+        "options": [
+          "Forest",
+          "Leaves",
+          "Wood",
+          "Soil"
+        ]
+      },
+      {
+        "q": 7,
+        "prompt": "Find the missing letters: AZ, BY, CX, DW, ?",
+        "options": [
+          "EU",
+          "EV",
+          "FU",
+          "EX"
+        ]
+      },
+      {
+        "q": 8,
+        "prompt": "If 2 * 3 = 13 and 4 * 5 = 41, what is the value of 3 * 6 using the same rule?",
+        "options": [
+          "27",
+          "36",
+          "45",
+          "54"
+        ]
+      },
+      {
+        "q": 9,
+        "prompt": "A cube is painted red on all 6 faces and then cut into 27 equal smaller cubes. How many small cubes have NO paint on any face?",
+        "options": [
+          "0",
+          "1",
+          "6",
+          "8"
+        ]
+      },
+      {
+        "q": 10,
+        "prompt": "If yesterday was Wednesday, what day will it be 10 days after today?",
+        "options": [
+          "Saturday",
+          "Sunday",
+          "Monday",
+          "Tuesday"
+        ]
+      },
+      {
+        "q": 11,
+        "prompt": "Which number replaces the question mark: 2, 6, 12, 20, 30, ?",
+        "options": [
+          "40",
+          "42",
+          "44",
+          "46"
+        ]
+      },
+      {
+        "q": 12,
+        "prompt": "Five friends sit in a row. A is to the left of B. C is to the right of B. D is at the extreme left, and E is between B and C. Who sits in the middle?",
+        "options": [
+          "A",
+          "B",
+          "E",
+          "C"
+        ]
+      },
+      {
+        "q": 13,
+        "prompt": "How many triangles are formed when both diagonals of a square are drawn?",
+        "options": [
+          "4",
+          "6",
+          "8",
+          "10"
+        ]
+      },
+      {
+        "q": 14,
+        "prompt": "If A = 1, B = 2, ..., Z = 26, what is the sum of the letter values in the word MATH?",
+        "options": [
+          "40",
+          "42",
+          "44",
+          "46"
+        ]
+      },
+      {
+        "q": 15,
+        "prompt": "A clock shows 4:00. What is the smaller angle between the hour hand and the minute hand?",
+        "options": [
+          "90 deg",
+          "110 deg",
+          "120 deg",
+          "150 deg"
+        ]
+      },
+      {
+        "q": 16,
+        "prompt": "Evaluate: (-18) + 25 - (-7).",
+        "options": [
+          "0",
+          "14",
+          "12",
+          "-14"
+        ]
+      },
+      {
+        "q": 17,
+        "prompt": "Which of the following numbers is divisible by both 3 and 4?",
+        "options": [
+          "1,234",
+          "2,316",
+          "3,142",
+          "4,118"
+        ]
+      },
+      {
+        "q": 18,
+        "prompt": "Find the value of x in the equation: 3x + 7 = 28.",
+        "options": [
+          "5",
+          "6",
+          "7",
+          "8"
+        ]
+      },
+      {
+        "q": 19,
+        "prompt": "Simplify the ratio 45 : 75 to its lowest terms.",
+        "options": [
+          "3 : 5",
+          "5 : 9",
+          "9 : 15",
+          "2 : 3"
+        ]
+      },
+      {
+        "q": 20,
+        "prompt": "If 8 : x :: 12 : 18, find the value of x.",
+        "options": [
+          "10",
+          "12",
+          "14",
+          "16"
+        ]
+      },
+      {
+        "q": 21,
+        "prompt": "What is the value of (2/3) x (9/10) + 2/5?",
+        "options": [
+          "4/5",
+          "1",
+          "6/5",
+          "7/10"
+        ]
+      },
+      {
+        "q": 22,
+        "prompt": "Find the sum of all prime factors of 84.",
+        "options": [
+          "12",
+          "14",
+          "15",
+          "17"
+        ]
+      },
+      {
+        "q": 23,
+        "prompt": "A regular hexagon has a perimeter of 54 cm. What is the length of each side?",
+        "options": [
+          "6 cm",
+          "8 cm",
+          "9 cm",
+          "12 cm"
+        ]
+      },
+      {
+        "q": 24,
+        "prompt": "What is the supplement of an angle measuring 68 deg?",
+        "options": [
+          "22 deg",
+          "102 deg",
+          "112 deg",
+          "122 deg"
+        ]
+      },
+      {
+        "q": 25,
+        "prompt": "Calculate: 12.6 / 0.3.",
+        "options": [
+          "4.2",
+          "42",
+          "420",
+          "0.42"
+        ]
+      },
+      {
+        "q": 26,
+        "prompt": "How many lines of symmetry does an equilateral triangle have?",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "6"
+        ]
+      },
+      {
+        "q": 27,
+        "prompt": "Find the area of a right-angled triangle with base 12 cm and height 7 cm.",
+        "options": [
+          "42 sq cm",
+          "84 sq cm",
+          "38 sq cm",
+          "21 sq cm"
+        ]
+      },
+      {
+        "q": 28,
+        "prompt": "What is the product of the HCF and LCM of 16 and 24?",
+        "options": [
+          "192",
+          "256",
+          "384",
+          "480"
+        ]
+      },
+      {
+        "q": 29,
+        "prompt": "Evaluate: 2^4 + 3^3 - 5^2.",
+        "options": [
+          "16",
+          "18",
+          "20",
+          "22"
+        ]
+      },
+      {
+        "q": 30,
+        "prompt": "Which integer is 9 less than -4?",
+        "options": [
+          "-13",
+          "-5",
+          "5",
+          "13"
+        ]
+      },
+      {
+        "q": 31,
+        "prompt": "If the perimeter of a rectangle is 60 cm and its length is 18 cm, what is its area?",
+        "options": [
+          "180 sq cm",
+          "216 sq cm",
+          "240 sq cm",
+          "324 sq cm"
+        ]
+      },
+      {
+        "q": 32,
+        "prompt": "Write 3/8 as a percentage.",
+        "options": [
+          "32.5%",
+          "35%",
+          "37.5%",
+          "38%"
+        ]
+      },
+      {
+        "q": 33,
+        "prompt": "How many vertices does a rectangular prism (cuboid) have?",
+        "options": [
+          "6",
+          "8",
+          "10",
+          "12"
+        ]
+      },
+      {
+        "q": 34,
+        "prompt": "Find the mean (average) of the first 5 multiples of 6.",
+        "options": [
+          "12",
+          "15",
+          "18",
+          "21"
+        ]
+      },
+      {
+        "q": 35,
+        "prompt": "If 5 notebooks cost Rs. 175, how much will 8 notebooks cost?",
+        "options": [
+          "Rs. 260",
+          "Rs. 280",
+          "Rs. 295",
+          "Rs. 300"
+        ]
+      },
+      {
+        "q": 36,
+        "prompt": "Two friends share Rs. 450 in the ratio 4 : 5. How much does the friend with the larger share receive?",
+        "options": [
+          "Rs. 200",
+          "Rs. 225",
+          "Rs. 250",
+          "Rs. 275"
+        ]
+      },
+      {
+        "q": 37,
+        "prompt": "A jacket marked at Rs. 1,200 is sold at a 15% discount. What is the selling price?",
+        "options": [
+          "Rs. 980",
+          "Rs. 1,020",
+          "Rs. 1,050",
+          "Rs. 1,080"
+        ]
+      },
+      {
+        "q": 38,
+        "prompt": "A car travels 210 km in 3.5 hours. What is its average speed?",
+        "options": [
+          "55 km/h",
+          "60 km/h",
+          "65 km/h",
+          "70 km/h"
+        ]
+      },
+      {
+        "q": 39,
+        "prompt": "A school library has 240 science books and 360 math books. What percentage of these books are science books?",
+        "options": [
+          "35%",
+          "40%",
+          "45%",
+          "60%"
+        ]
+      },
+      {
+        "q": 40,
+        "prompt": "A rectangular floor is 6 m long and 4.5 m wide. How many square tiles of side 30 cm are needed to cover it?",
+        "options": [
+          "250",
+          "300",
+          "350",
+          "400"
+        ]
+      },
+      {
+        "q": 41,
+        "prompt": "An elevator starts at the 5th floor, goes down 8 floors to the basement, and then climbs 6 floors. Which floor is it on now?",
+        "options": [
+          "2nd floor",
+          "3rd floor",
+          "4th floor",
+          "1st floor"
+        ]
+      },
+      {
+        "q": 42,
+        "prompt": "A juice recipe uses 3 parts orange juice to 2 parts water. How much water is needed to make 2.5 liters of the drink?",
+        "options": [
+          "0.75 L",
+          "1.0 L",
+          "1.25 L",
+          "1.5 L"
+        ]
+      },
+      {
+        "q": 43,
+        "prompt": "Ananya reads 18 pages every day. After 9 days she still has 38 pages left. How many pages are in the book?",
+        "options": [
+          "190",
+          "196",
+          "200",
+          "210"
+        ]
+      },
+      {
+        "q": 44,
+        "prompt": "A shopkeeper buys 20 toys for Rs. 1,600 and sells each toy for Rs. 95. What is his total profit?",
+        "options": [
+          "Rs. 200",
+          "Rs. 250",
+          "Rs. 300",
+          "Rs. 350"
+        ]
+      },
+      {
+        "q": 45,
+        "prompt": "Three ropes of lengths 24 m, 36 m, and 60 m are cut into equal pieces of the greatest possible length with no waste. What is the length of each piece?",
+        "options": [
+          "6 m",
+          "8 m",
+          "12 m",
+          "18 m"
+        ]
+      },
+      {
+        "q": 46,
+        "prompt": "The sum of three consecutive odd integers is 81. What is the largest of these three integers?",
+        "options": [
+          "25",
+          "27",
+          "29",
+          "31"
+        ]
+      },
+      {
+        "q": 47,
+        "prompt": "A tank can be filled by Pipe A alone in 6 hours and by Pipe B alone in 12 hours. If both pipes are opened together, how long will they take to fill the empty tank?",
+        "options": [
+          "3 hours",
+          "4 hours",
+          "4.5 hours",
+          "5 hours"
+        ]
+      },
+      {
+        "q": 48,
+        "prompt": "In an exam, a student gets +4 marks for each correct answer and -1 mark for each wrong answer. If Kavya attempts all 30 questions and scores 85 marks, how many questions did she answer correctly?",
+        "options": [
+          "21",
+          "22",
+          "23",
+          "24"
+        ]
+      },
+      {
+        "q": 49,
+        "prompt": "If the side of a square is increased by 20%, by what percentage does its area increase?",
+        "options": [
+          "20%",
+          "40%",
+          "44%",
+          "48%"
+        ]
+      },
+      {
+        "q": 50,
+        "prompt": "Find the smallest positive number which, when divided by 12, 15, and 20, leaves a remainder of 5 in each case.",
+        "options": [
+          "55",
+          "60",
+          "65",
+          "125"
+        ]
+      }
+    ],
+    "staticPdfUrl": "starter/imo-class-6-starter-mock-1.pdf",
+    "sourceNote": "Built-in original Olympiad Prep Studio practice mock (100% verified solutions).",
+    "isStarter": true,
+    "createdAt": "2026-12-05T00:00:00.000Z"
+  },
+  {
+    "id": "starter-nso-c5-mock1",
+    "title": "SOF NSO Class 5 - Starter Practice Mock #1",
+    "subject": "NSO",
+    "classLevel": 5,
+    "year": "2026 Starter",
+    "level": "Practice",
+    "questionCount": 50,
+    "durationMinutes": 60,
+    "sections": [
+      {
+        "name": "Logical Reasoning",
+        "startQ": 1,
+        "endQ": 10,
+        "marksPerQ": 1
+      },
+      {
+        "name": "Science",
+        "startQ": 11,
+        "endQ": 45,
+        "marksPerQ": 1
+      },
+      {
+        "name": "Achievers Section",
+        "startQ": 46,
+        "endQ": 50,
+        "marksPerQ": 3,
+        "isAchievers": true
+      }
+    ],
+    "answerKey": {
+      "1": "C",
+      "2": "B",
+      "3": "C",
+      "4": "A",
+      "5": "B",
+      "6": "B",
+      "7": "B",
+      "8": "B",
+      "9": "A",
+      "10": "C",
+      "11": "B",
+      "12": "B",
+      "13": "C",
+      "14": "B",
+      "15": "B",
+      "16": "B",
+      "17": "B",
+      "18": "B",
+      "19": "B",
+      "20": "A",
+      "21": "B",
+      "22": "B",
+      "23": "C",
+      "24": "A",
+      "25": "C",
+      "26": "B",
+      "27": "C",
+      "28": "B",
+      "29": "C",
+      "30": "B",
+      "31": "B",
+      "32": "B",
+      "33": "D",
+      "34": "B",
+      "35": "C",
+      "36": "C",
+      "37": "B",
+      "38": "B",
+      "39": "C",
+      "40": "C",
+      "41": "B",
+      "42": "C",
+      "43": "B",
+      "44": "B",
+      "45": "C",
+      "46": "B",
+      "47": "B",
+      "48": "B",
+      "49": "C",
+      "50": "A"
+    },
+    "explanations": {
+      "1": "Differences increase by +2 each time: +3, +5, +7, +9, +11. So 26 + 11 = 37.",
+      "2": "A thermometer measures temperature, and a barometer measures atmospheric air pressure.",
+      "3": "Mercury, Venus, and Mars are planets orbiting the Sun; the Moon is Earth's natural satellite.",
+      "4": "Each letter shifts +1 forward: S->T, T->U, A->B, R->S => TUBS.",
+      "5": "Position from left = 20 - 7 + 1 = 14th.",
+      "6": "H is 8th; 8 + 4 = 12th letter, which is L.",
+      "7": "Fish live in water, and in this code water is called \"air\".",
+      "8": "Each step advances 3 letters and adds 3: L(12) + 3 => O15.",
+      "9": "4 m North and 4 m South cancel out, leaving it exactly 3 m East of the start.",
+      "10": "The four numbers are 33, 37, 73, and 77.",
+      "11": "Cotyledons (seed leaves) store food for the growing embryo during germination.",
+      "12": "Dandelion seeds have light parachute-like hairs that float easily in the wind.",
+      "13": "During photosynthesis, plants use carbon dioxide and water in sunlight to produce glucose and release oxygen.",
+      "14": "The circulatory system (heart, blood, and blood vessels) transports blood throughout the body.",
+      "15": "Lack of Vitamin C leads to scurvy (bleeding gums and slow wound healing).",
+      "16": "Proteins are body-building foods needed for growth and tissue repair.",
+      "17": "Hinge joints (found in elbows and knees) allow back-and-forth movement in one plane.",
+      "18": "The cerebellum coordinates voluntary muscle movements and maintains body balance.",
+      "19": "Frogs are amphibians that use lungs on land and moist skin when underwater.",
+      "20": "Solids have tightly packed particles in fixed positions, giving them a definite shape and volume.",
+      "21": "Cooling water vapor back into liquid water is condensation.",
+      "22": "Sand is insoluble and gets trapped on filter paper while clear water passes through.",
+      "23": "A sloped surface like a ramp is an inclined plane that reduces the effort needed to lift a load.",
+      "24": "In scissors, the fulcrum (pivot screw) lies between the effort (handles) and the load (blades), making it a first-class lever.",
+      "25": "Gravity (gravitational force) pulls all objects with mass toward Earth's center.",
+      "26": "The protective ozone layer lies within the stratosphere.",
+      "27": "Air is roughly 78% nitrogen, 21% oxygen, and 1% other gases.",
+      "28": "Igneous rocks (like granite and basalt) form when molten magma or lava cools and hardens.",
+      "29": "Under intense heat and pressure, limestone transforms into marble.",
+      "30": "Mars looks reddish because its surface soil is rich in iron oxide (rust).",
+      "31": "During a solar eclipse, the Moon passes directly between the Sun and Earth, casting a shadow on Earth.",
+      "32": "Earth spins (rotates) on its axis once every ~24 hours, causing alternating day and night.",
+      "33": "Solar energy is naturally replenished every day, whereas coal, petroleum, and natural gas are non-renewable fossil fuels.",
+      "34": "Malaria is caused by Plasmodium parasites transmitted by female Anopheles mosquitoes.",
+      "35": "Chlorination disinfects water by killing harmful bacteria and germs.",
+      "36": "Rice (paddy) requires abundant water and is a major Kharif crop grown during the monsoon.",
+      "37": "Topsoil contains humus (decayed organic matter) and minerals essential for plant growth.",
+      "38": "Afforestation is planting trees on open/barren land so roots hold soil firmly in place.",
+      "39": "Burning wood creates new substances (ash and gases) and cannot be reversed back into wood.",
+      "40": "Opaque objects completely block light and form dark shadows.",
+      "41": "The kidneys filter nitrogenous waste and excess water from blood to form urine.",
+      "42": "After fertilization, the ovary swells to become the fruit and the ovules become seeds.",
+      "43": "Running cool (not icy) water over a minor burn reduces heat, pain, and skin damage.",
+      "44": "The Arctic tern makes the longest known annual migration of any bird.",
+      "45": "Both food and batteries store chemical energy that can be converted into other forms of energy.",
+      "46": "Only the light condition changed between X and Y; Plant Y's yellowing proves sunlight is essential for healthy photosynthesis.",
+      "47": "First pull out iron filings with a magnet; next add water so salt dissolves and filter out sand; finally evaporate the saltwater to recover salt.",
+      "48": "A ship encloses a huge volume of air, making its overall density lower than water so buoyancy balances its weight.",
+      "49": "A longer, gentler inclined plane spreads the work over a greater distance, reducing the required effort force.",
+      "50": "Without frogs preying on them, grasshoppers multiply rapidly, while snakes lose a key food source and decline."
+    },
+    "questions": [
+      {
+        "q": 1,
+        "prompt": "Find the next number in the series: 2, 5, 10, 17, 26, ?",
+        "options": [
+          "35",
+          "36",
+          "37",
+          "38"
+        ]
+      },
+      {
+        "q": 2,
+        "prompt": "Thermometer : Temperature :: Barometer : ?",
+        "options": [
+          "Humidity",
+          "Air Pressure",
+          "Wind Speed",
+          "Rainfall"
+        ]
+      },
+      {
+        "q": 3,
+        "prompt": "Find the odd one out: Mercury, Venus, Moon, Mars.",
+        "options": [
+          "Mercury",
+          "Venus",
+          "Moon",
+          "Mars"
+        ]
+      },
+      {
+        "q": 4,
+        "prompt": "If SUN is coded as TVO, how is STAR coded in the same code?",
+        "options": [
+          "TUBS",
+          "TUBQ",
+          "SUBS",
+          "TUCS"
+        ]
+      },
+      {
+        "q": 5,
+        "prompt": "In a line of 20 science models, the volcano model is 7th from the right. What is its position from the left?",
+        "options": [
+          "13th",
+          "14th",
+          "15th",
+          "12th"
+        ]
+      },
+      {
+        "q": 6,
+        "prompt": "Which letter comes 4th to the right of the letter H in the English alphabet?",
+        "options": [
+          "K",
+          "L",
+          "M",
+          "N"
+        ]
+      },
+      {
+        "q": 7,
+        "prompt": "If water is called air, air is called soil, and soil is called fire, where do fish live?",
+        "options": [
+          "Water",
+          "Air",
+          "Soil",
+          "Fire"
+        ]
+      },
+      {
+        "q": 8,
+        "prompt": "Complete the pattern: C3, F6, I9, L12, ?",
+        "options": [
+          "N14",
+          "O15",
+          "P16",
+          "M13"
+        ]
+      },
+      {
+        "q": 9,
+        "prompt": "A rabbit hops 4 m North, then 3 m East, then 4 m South. How far is it from the starting burrow?",
+        "options": [
+          "3 m",
+          "4 m",
+          "7 m",
+          "11 m"
+        ]
+      },
+      {
+        "q": 10,
+        "prompt": "How many 2-digit numbers can be formed using the digits 3 and 7 if repetition is allowed?",
+        "options": [
+          "2",
+          "3",
+          "4",
+          "6"
+        ]
+      },
+      {
+        "q": 11,
+        "prompt": "Which part of a seed stores food for the baby plant before it develops green leaves?",
+        "options": [
+          "Seed coat",
+          "Cotyledon",
+          "Root hair",
+          "Stomata"
+        ]
+      },
+      {
+        "q": 12,
+        "prompt": "Which of the following plants disperses its seeds mainly by wind?",
+        "options": [
+          "Coconut",
+          "Dandelion",
+          "Pea",
+          "Cocklebur"
+        ]
+      },
+      {
+        "q": 13,
+        "prompt": "Which gas is released by green plants during photosynthesis?",
+        "options": [
+          "Carbon dioxide",
+          "Nitrogen",
+          "Oxygen",
+          "Argon"
+        ]
+      },
+      {
+        "q": 14,
+        "prompt": "Which organ system pumps blood throughout the human body?",
+        "options": [
+          "Respiratory system",
+          "Circulatory system",
+          "Nervous system",
+          "Excretory system"
+        ]
+      },
+      {
+        "q": 15,
+        "prompt": "Deficiency of Vitamin C causes which disease?",
+        "options": [
+          "Rickets",
+          "Scurvy",
+          "Goitre",
+          "Night blindness"
+        ]
+      },
+      {
+        "q": 16,
+        "prompt": "Which nutrient is primarily responsible for body-building and repairing tissues?",
+        "options": [
+          "Carbohydrates",
+          "Proteins",
+          "Fats",
+          "Roughage"
+        ]
+      },
+      {
+        "q": 17,
+        "prompt": "Which joint allows movement in only one direction, like a door opening and closing?",
+        "options": [
+          "Ball-and-socket joint",
+          "Hinge joint",
+          "Pivot joint",
+          "Gliding joint"
+        ]
+      },
+      {
+        "q": 18,
+        "prompt": "Which part of the brain controls balance and coordination of muscles?",
+        "options": [
+          "Cerebrum",
+          "Cerebellum",
+          "Medulla",
+          "Spinal cord"
+        ]
+      },
+      {
+        "q": 19,
+        "prompt": "Which of the following animals breathes through its moist skin as well as its lungs?",
+        "options": [
+          "Shark",
+          "Frog",
+          "Pigeon",
+          "Lizard"
+        ]
+      },
+      {
+        "q": 20,
+        "prompt": "In which state of matter are the molecules packed most tightly together?",
+        "options": [
+          "Solid",
+          "Liquid",
+          "Gas",
+          "Plasma"
+        ]
+      },
+      {
+        "q": 21,
+        "prompt": "Changing of water vapor directly into liquid water droplets on a cold glass is called:",
+        "options": [
+          "Evaporation",
+          "Condensation",
+          "Sublimation",
+          "Melting"
+        ]
+      },
+      {
+        "q": 22,
+        "prompt": "Which method is best suited for separating insoluble sand from water?",
+        "options": [
+          "Evaporation",
+          "Filtration",
+          "Distillation",
+          "Magnetic separation"
+        ]
+      },
+      {
+        "q": 23,
+        "prompt": "Which type of simple machine is a ramp used to push a wheelchair up to a platform?",
+        "options": [
+          "Pulley",
+          "Lever",
+          "Inclined plane",
+          "Wedge"
+        ]
+      },
+      {
+        "q": 24,
+        "prompt": "A pair of scissors is an example of which class of lever?",
+        "options": [
+          "First-class lever",
+          "Second-class lever",
+          "Third-class lever",
+          "Inclined plane"
+        ]
+      },
+      {
+        "q": 25,
+        "prompt": "Which force pulls objects toward the center of the Earth?",
+        "options": [
+          "Magnetic force",
+          "Frictional force",
+          "Gravitational force",
+          "Buoyant force"
+        ]
+      },
+      {
+        "q": 26,
+        "prompt": "Which layer of the atmosphere contains the ozone layer that absorbs harmful UV rays?",
+        "options": [
+          "Troposphere",
+          "Stratosphere",
+          "Mesosphere",
+          "Exosphere"
+        ]
+      },
+      {
+        "q": 27,
+        "prompt": "Which gas makes up approximately 78% of Earth's atmosphere?",
+        "options": [
+          "Oxygen",
+          "Carbon dioxide",
+          "Nitrogen",
+          "Hydrogen"
+        ]
+      },
+      {
+        "q": 28,
+        "prompt": "Igneous rocks are formed by the cooling and solidification of:",
+        "options": [
+          "Sand and mud",
+          "Molten magma or lava",
+          "Dead sea shells",
+          "Compressed leaves"
+        ]
+      },
+      {
+        "q": 29,
+        "prompt": "Which of the following is a metamorphic rock formed from limestone?",
+        "options": [
+          "Sandstone",
+          "Pumice",
+          "Marble",
+          "Shale"
+        ]
+      },
+      {
+        "q": 30,
+        "prompt": "Which planet in our Solar System is known as the \"Red Planet\"?",
+        "options": [
+          "Venus",
+          "Mars",
+          "Jupiter",
+          "Saturn"
+        ]
+      },
+      {
+        "q": 31,
+        "prompt": "A solar eclipse occurs when the:",
+        "options": [
+          "Earth comes between the Sun and the Moon",
+          "Moon comes between the Sun and the Earth",
+          "Sun comes between the Earth and the Moon",
+          "Mars passes in front of the Sun"
+        ]
+      },
+      {
+        "q": 32,
+        "prompt": "What causes day and night on Earth?",
+        "options": [
+          "Earth's revolution around the Sun",
+          "Earth's rotation on its axis",
+          "The Moon orbiting the Earth",
+          "Changes in ocean tides"
+        ]
+      },
+      {
+        "q": 33,
+        "prompt": "Which of the following is a renewable source of energy?",
+        "options": [
+          "Coal",
+          "Petroleum",
+          "Natural gas",
+          "Solar energy"
+        ]
+      },
+      {
+        "q": 34,
+        "prompt": "Which disease is spread by the bite of an infected female Anopheles mosquito?",
+        "options": [
+          "Typhoid",
+          "Malaria",
+          "Tuberculosis",
+          "Cholera"
+        ]
+      },
+      {
+        "q": 35,
+        "prompt": "What is the main purpose of adding chlorine to drinking water during water treatment?",
+        "options": [
+          "Make water sweet",
+          "Remove floating leaves",
+          "Kill disease-causing germs",
+          "Add minerals"
+        ]
+      },
+      {
+        "q": 36,
+        "prompt": "Which of the following crops is grown during the monsoon (Kharif) season in India?",
+        "options": [
+          "Wheat",
+          "Mustard",
+          "Rice (Paddy)",
+          "Gram"
+        ]
+      },
+      {
+        "q": 37,
+        "prompt": "Why is topsoil the most fertile layer of soil?",
+        "options": [
+          "It is made of solid bedrock",
+          "It is rich in humus and nutrients",
+          "It contains no air spaces",
+          "It stays completely frozen"
+        ]
+      },
+      {
+        "q": 38,
+        "prompt": "Planting trees on barren land to prevent soil erosion is called:",
+        "options": [
+          "Deforestation",
+          "Afforestation",
+          "Overgrazing",
+          "Mining"
+        ]
+      },
+      {
+        "q": 39,
+        "prompt": "Which of the following changes is an irreversible chemical change?",
+        "options": [
+          "Melting of ice",
+          "Tearing paper",
+          "Burning of wood",
+          "Dissolving salt in water"
+        ]
+      },
+      {
+        "q": 40,
+        "prompt": "An object that does NOT allow any light to pass through it is called:",
+        "options": [
+          "Transparent",
+          "Translucent",
+          "Opaque",
+          "Luminous"
+        ]
+      },
+      {
+        "q": 41,
+        "prompt": "Which organ in the human body filters waste from the blood to produce urine?",
+        "options": [
+          "Lungs",
+          "Kidneys",
+          "Stomach",
+          "Heart"
+        ]
+      },
+      {
+        "q": 42,
+        "prompt": "Which part of a flower develops into a fruit after fertilization?",
+        "options": [
+          "Petal",
+          "Sepal",
+          "Ovary",
+          "Anther"
+        ]
+      },
+      {
+        "q": 43,
+        "prompt": "Which safety measure should be taken immediately for a minor burn on a finger?",
+        "options": [
+          "Apply butter or oil immediately",
+          "Hold under cool running water for several minutes",
+          "Prick any blisters right away",
+          "Wrap tightly with cotton wool"
+        ]
+      },
+      {
+        "q": 44,
+        "prompt": "Which animal migrates thousands of kilometers every year between the Arctic and Antarctic?",
+        "options": [
+          "Penguin",
+          "Arctic tern",
+          "Ostrich",
+          "Kiwi"
+        ]
+      },
+      {
+        "q": 45,
+        "prompt": "What kind of energy is stored in food and batteries?",
+        "options": [
+          "Light energy",
+          "Sound energy",
+          "Chemical energy",
+          "Wind energy"
+        ]
+      },
+      {
+        "q": 46,
+        "prompt": "Sanvi places two identical potted plants: Plant X near a sunny window with water, and Plant Y inside a sealed dark cupboard with water. After 5 days, Plant Y turns pale yellow while Plant X stays green. What does this experiment prove?",
+        "options": [
+          "Water is not needed by plants",
+          "Sunlight is essential for chlorophyll and healthy photosynthesis",
+          "Soil provides light to roots",
+          "Darkness increases oxygen production"
+        ]
+      },
+      {
+        "q": 47,
+        "prompt": "A student wants to separate a mixture of iron filings, common salt, and fine sand. Which sequence of steps will separate ALL three cleanly?",
+        "options": [
+          "Filtration -> Magnet -> Evaporation",
+          "Magnet -> Dissolve in water & Filter -> Evaporate filtrate",
+          "Evaporation -> Filtration -> Magnet",
+          "Sedimentation -> Magnet -> Condensation"
+        ]
+      },
+      {
+        "q": 48,
+        "prompt": "Why does an iron nail sink in water whereas a large steel ship floats safely on the ocean?",
+        "options": [
+          "Steel is lighter than iron",
+          "The hollow shape of the ship makes its average density less than water, displacing enough water for upward buoyant force",
+          "Ocean water has no gravity",
+          "Ships are painted with waterproof wax"
+        ]
+      },
+      {
+        "q": 49,
+        "prompt": "A heavy stone of mass 40 kg must be lifted onto a truck 1.5 m high. Which method requires the LEAST pushing effort force?",
+        "options": [
+          "Lifting it straight up vertically",
+          "Pushing it up a steep 2 m wooden plank",
+          "Pushing it up a gentle 6 m wooden plank",
+          "All three require the exact same effort force"
+        ]
+      },
+      {
+        "q": 50,
+        "prompt": "In a grassland food chain: Grass -> Grasshopper -> Frog -> Snake -> Eagle. If all frogs suddenly disappear due to pollution, what is the MOST likely immediate effect?",
+        "options": [
+          "Grasshopper population increases and snake population decreases",
+          "Grass population increases and eagle population doubles",
+          "Snakes start eating grass directly",
+          "Nothing changes in the ecosystem"
+        ]
+      }
+    ],
+    "staticPdfUrl": "starter/nso-class-5-starter-mock-1.pdf",
+    "sourceNote": "Built-in original Olympiad Prep Studio practice mock (100% verified solutions).",
+    "isStarter": true,
+    "createdAt": "2026-12-05T00:00:00.000Z"
+  },
+  {
+    "id": "starter-nso-c6-mock1",
+    "title": "SOF NSO Class 6 - Starter Practice Mock #1",
+    "subject": "NSO",
+    "classLevel": 6,
+    "year": "2026 Starter",
+    "level": "Practice",
+    "questionCount": 50,
+    "durationMinutes": 60,
+    "sections": [
+      {
+        "name": "Logical Reasoning",
+        "startQ": 1,
+        "endQ": 10,
+        "marksPerQ": 1
+      },
+      {
+        "name": "Science",
+        "startQ": 11,
+        "endQ": 45,
+        "marksPerQ": 1
+      },
+      {
+        "name": "Achievers Section",
+        "startQ": 46,
+        "endQ": 50,
+        "marksPerQ": 3,
+        "isAchievers": true
+      }
+    ],
+    "answerKey": {
+      "1": "C",
+      "2": "B",
+      "3": "D",
+      "4": "A",
+      "5": "D",
+      "6": "B",
+      "7": "B",
+      "8": "B",
+      "9": "C",
+      "10": "C",
+      "11": "B",
+      "12": "D",
+      "13": "B",
+      "14": "B",
+      "15": "B",
+      "16": "B",
+      "17": "B",
+      "18": "C",
+      "19": "B",
+      "20": "B",
+      "21": "B",
+      "22": "B",
+      "23": "B",
+      "24": "B",
+      "25": "B",
+      "26": "B",
+      "27": "B",
+      "28": "B",
+      "29": "B",
+      "30": "B",
+      "31": "B",
+      "32": "B",
+      "33": "C",
+      "34": "A",
+      "35": "C",
+      "36": "A",
+      "37": "B",
+      "38": "C",
+      "39": "B",
+      "40": "B",
+      "41": "B",
+      "42": "B",
+      "43": "A",
+      "44": "B",
+      "45": "C",
+      "46": "B",
+      "47": "B",
+      "48": "A",
+      "49": "B",
+      "50": "B"
+    },
+    "explanations": {
+      "1": "These are squares of consecutive natural numbers: 6^2 = 36.",
+      "2": "An ammeter measures electric current; an odometer measures distance travelled by a vehicle.",
+      "3": "Copper, aluminium, and silver are electrical conductors (metals), while rubber is an insulator.",
+      "4": "Each letter shifts +1 forward: P->Q, R->S, I->J, S->T, M->N => QSJTN.",
+      "5": "From North, +90 deg clockwise is East; turning 180 deg opposite from East faces West.",
+      "6": "Differences are +3, +5, +7, +9, +11. Next term = 27 + 11 = 38.",
+      "7": "If she beat 18 students, she is 19th from bottom, so rank from top = 30 - 18 = 12th.",
+      "8": "Iron and a magnet attract, just as two North poles genuinely repel each other.",
+      "9": "1 circle = 2 squares = 2 x 4 = 8 triangles. So 3 circles = 3 x 8 = 24 triangles.",
+      "10": "Units digit: 5,15,25,35,45,55 (6 times). Tens digit: 50..59 (10 times). Total = 6 + 10 = 16.",
+      "11": "Dilute iodine solution reacts with starch to produce a characteristic blue-black color.",
+      "12": "Vitamin D helps the body absorb calcium for strong bones and prevents rickets.",
+      "13": "Jute is a stem fiber (retted from the stem), whereas cotton comes from seed bolls and wool from animals.",
+      "14": "Winnowing uses wind or blowing air to carry lighter husk/chaff away while heavier grain falls vertically.",
+      "15": "A saturated solution holds the maximum amount of dissolved solute possible at that temperature.",
+      "16": "Plants with parallel venation (monocots like grass and maize) generally have fibrous roots.",
+      "17": "Transpiration releases water vapor from stomata and helps pull water upward from roots.",
+      "18": "The pivotal joint between the neck and skull enables side-to-side and nodding movement.",
+      "19": "Tiny hair-like bristles (setae) on the underside of an earthworm grip the ground during muscle contraction.",
+      "20": "Spines drastically reduce surface area, minimizing transpiration water loss in dry desert habitats.",
+      "21": "The meter (m) is the standard SI base unit of length.",
+      "22": "A pendulum repeats its swing at regular time intervals, which is periodic (oscillatory) motion.",
+      "23": "Because light travels in straight lines, rays cross at the pinhole and form an inverted image.",
+      "24": "A smooth, shiny plane mirror produces regular reflection, forming a sharp virtual image.",
+      "25": "The thin tungsten filament heats up and emits light when current flows through a closed circuit.",
+      "26": "Graphite (carbon in pencil lead) conducts electricity, whereas plastic, rubber, and dry cotton are insulators.",
+      "27": "Iron filings cluster most heavily at the North and South poles where magnetic field lines are densest.",
+      "28": "A freely suspended magnet aligns with Earth's magnetic field along the geographic North-South direction.",
+      "29": "Strong heating, hammering, or dropping from a height scrambles magnetic domains and demagnetizes a magnet.",
+      "30": "Oxygen supports combustion; covering a burning candle cuts off oxygen and extinguishes the flame.",
+      "31": "Rainwater harvesting captures runoff from roofs and surfaces to replenish groundwater reserves.",
+      "32": "Redworms break down biodegradable organic waste into nutrient-rich vermicompost.",
+      "33": "Banana peels decompose naturally through microbial action, unlike plastic, glass, or aluminium.",
+      "34": "Both are at room temperature, but metal conducts heat rapidly away from your warm hand, feeling cooler.",
+      "35": "Carbon dioxide reacts with calcium hydroxide (lime water) to form insoluble white calcium carbonate.",
+      "36": "Atmospheric air density and oxygen concentration decrease sharply at high altitudes.",
+      "37": "The curved ribs form a protective bony cage around the heart and lungs.",
+      "38": "A stretched rubber band returns to its original shape once released; the others are irreversible.",
+      "39": "Metals expand on heating and contract on cooling, creating a super-tight grip around the wooden wheel.",
+      "40": "Abiotic factors are non-living environmental components such as sunlight, soil, water, air, and temperature.",
+      "41": "Blubber acts as thermal insulation in freezing polar waters and serves as an energy reserve.",
+      "42": "Moving the object closer to the light source blocks a wider cone of rays, creating a larger shadow.",
+      "43": "The small raised metal cap is the positive (+) terminal and the flat metal disc at the base is the negative (-) terminal.",
+      "44": "Iron is a key component of hemoglobin; its deficiency leads to anemia.",
+      "45": "Dolphins and whales are aquatic mammals with lungs that breathe air through blowholes at the surface.",
+      "46": "A bar magnet has virtually zero pull at its center but strong poles at its ends. If X's end sticks strongly to Y's middle, X must be the magnet.",
+      "47": "In a series circuit there is only one path for current; a broken filament opens the entire circuit so Bulb 2 turns off.",
+      "48": "True length = Final reading - Initial reading = 16.8 cm - 2.3 cm = 14.5 cm.",
+      "49": "The trapped air occupies the space inside the tumbler, preventing water entry until tilting lets the air escape as bubbles.",
+      "50": "In the morning the Sun is in the East (shadow points West); by 4:00 PM the Sun is in the West, so the shadow points East."
+    },
+    "questions": [
+      {
+        "q": 1,
+        "prompt": "Find the missing term in the series: 1, 4, 9, 16, 25, ?, 49.",
+        "options": [
+          "32",
+          "34",
+          "36",
+          "38"
+        ]
+      },
+      {
+        "q": 2,
+        "prompt": "Ammeter : Electric Current :: Odometer : ?",
+        "options": [
+          "Speed",
+          "Distance Travelled",
+          "Temperature",
+          "Voltage"
+        ]
+      },
+      {
+        "q": 3,
+        "prompt": "Find the odd one out: Copper, Aluminium, Silver, Rubber.",
+        "options": [
+          "Copper",
+          "Aluminium",
+          "Silver",
+          "Rubber"
+        ]
+      },
+      {
+        "q": 4,
+        "prompt": "If LIGHT is coded as MJHIU, how is PRISM coded?",
+        "options": [
+          "QSJTN",
+          "QRJTN",
+          "QSJTM",
+          "PSJTN"
+        ]
+      },
+      {
+        "q": 5,
+        "prompt": "A compass needle points North. If you turn 90 deg clockwise and then 180 deg anticlockwise, which direction are you facing?",
+        "options": [
+          "North",
+          "East",
+          "South",
+          "West"
+        ]
+      },
+      {
+        "q": 6,
+        "prompt": "Which number comes next: 3, 6, 11, 18, 27, ?",
+        "options": [
+          "36",
+          "38",
+          "40",
+          "42"
+        ]
+      },
+      {
+        "q": 7,
+        "prompt": "In a science quiz of 30 students, Diya scored higher than 18 students. What is her rank from the top?",
+        "options": [
+          "11th",
+          "12th",
+          "13th",
+          "18th"
+        ]
+      },
+      {
+        "q": 8,
+        "prompt": "Choose the group that follows the same relationship as (Iron, Magnet, Attract):",
+        "options": [
+          "(Wood, Magnet, Attract)",
+          "(North Pole, North Pole, Repel)",
+          "(Plastic, Copper, Conduct)",
+          "(Glass, Shadow, Opaque)"
+        ]
+      },
+      {
+        "q": 9,
+        "prompt": "If 4 triangles equal 1 square and 2 squares equal 1 circle, how many triangles equal 3 circles?",
+        "options": [
+          "12",
+          "18",
+          "24",
+          "32"
+        ]
+      },
+      {
+        "q": 10,
+        "prompt": "How many times does the digit 5 appear in the numbers from 1 to 60?",
+        "options": [
+          "14",
+          "15",
+          "16",
+          "17"
+        ]
+      },
+      {
+        "q": 11,
+        "prompt": "Which reagent turns blue-black when added to a food sample containing starch?",
+        "options": [
+          "Copper sulphate",
+          "Iodine solution",
+          "Lime water",
+          "Vinegar"
+        ]
+      },
+      {
+        "q": 12,
+        "prompt": "Which vitamin is synthesized in human skin in the presence of sunlight and helps absorb calcium?",
+        "options": [
+          "Vitamin A",
+          "Vitamin B1",
+          "Vitamin C",
+          "Vitamin D"
+        ]
+      },
+      {
+        "q": 13,
+        "prompt": "Which of the following is a natural plant fiber obtained from the stem of a plant?",
+        "options": [
+          "Cotton",
+          "Jute",
+          "Wool",
+          "Nylon"
+        ]
+      },
+      {
+        "q": 14,
+        "prompt": "Which separation technique is used by farmers to separate heavier grain seeds from lighter chaff using wind?",
+        "options": [
+          "Threshing",
+          "Winnowing",
+          "Sieving",
+          "Decantation"
+        ]
+      },
+      {
+        "q": 15,
+        "prompt": "A solution in which no more solute can be dissolved at a given temperature is called a:",
+        "options": [
+          "Dilute solution",
+          "Saturated solution",
+          "Suspension",
+          "Pure solvent"
+        ]
+      },
+      {
+        "q": 16,
+        "prompt": "Which type of root system is typically found in plants with parallel leaf venation, such as grass and maize?",
+        "options": [
+          "Tap root",
+          "Fibrous root",
+          "Prop root only",
+          "Aerial root only"
+        ]
+      },
+      {
+        "q": 17,
+        "prompt": "The loss of water in the form of vapor through tiny pores (stomata) on leaves is called:",
+        "options": [
+          "Respiration",
+          "Transpiration",
+          "Germination",
+          "Pollination"
+        ]
+      },
+      {
+        "q": 18,
+        "prompt": "Which joint connects the skull to the top of the neck, allowing your head to turn side to side?",
+        "options": [
+          "Hinge joint",
+          "Ball-and-socket joint",
+          "Pivotal joint",
+          "Fixed joint"
+        ]
+      },
+      {
+        "q": 19,
+        "prompt": "Which body part enables an earthworm to grip the soil as it moves forward?",
+        "options": [
+          "Fins",
+          "Bristles (setae)",
+          "Cartilage wings",
+          "Jointed legs"
+        ]
+      },
+      {
+        "q": 20,
+        "prompt": "Why do desert cacti have spines instead of broad flat leaves?",
+        "options": [
+          "To absorb extra rainwater",
+          "To reduce water loss through transpiration",
+          "To float in desert winds",
+          "To trap insects for food"
+        ]
+      },
+      {
+        "q": 21,
+        "prompt": "What is the SI (International System) unit of length?",
+        "options": [
+          "Centimeter",
+          "Meter",
+          "Kilometer",
+          "Foot"
+        ]
+      },
+      {
+        "q": 22,
+        "prompt": "The back-and-forth motion of a swinging pendulum is an example of:",
+        "options": [
+          "Rectilinear motion",
+          "Periodic motion",
+          "Random motion",
+          "Circular motion only"
+        ]
+      },
+      {
+        "q": 23,
+        "prompt": "A pinhole camera forms an image on its screen that is always:",
+        "options": [
+          "Erect and enlarged",
+          "Inverted (upside down)",
+          "Virtual and erect",
+          "Invisible in sunlight"
+        ]
+      },
+      {
+        "q": 24,
+        "prompt": "Which phenomenon allows us to see our reflection clearly in a plane mirror?",
+        "options": [
+          "Refraction",
+          "Regular reflection of light",
+          "Absorption",
+          "Dispersion"
+        ]
+      },
+      {
+        "q": 25,
+        "prompt": "Inside an electric bulb, which thin wire glows brightly when electric current passes through it?",
+        "options": [
+          "Insulator",
+          "Filament",
+          "Switch",
+          "Terminal cap"
+        ]
+      },
+      {
+        "q": 26,
+        "prompt": "Which of the following objects placed in a simple circuit gap will allow the bulb to glow?",
+        "options": [
+          "Plastic ruler",
+          "Wooden pencil lead (graphite)",
+          "Rubber eraser",
+          "Dry cotton thread"
+        ]
+      },
+      {
+        "q": 27,
+        "prompt": "Where is the magnetic strength of a bar magnet the strongest?",
+        "options": [
+          "At its exact center",
+          "Near its two poles",
+          "Uniformly everywhere",
+          "Only on the top face"
+        ]
+      },
+      {
+        "q": 28,
+        "prompt": "If a bar magnet is suspended freely by a thread, in which direction does it always come to rest?",
+        "options": [
+          "East-West",
+          "North-South",
+          "Northeast-Southwest",
+          "Randomly every time"
+        ]
+      },
+      {
+        "q": 29,
+        "prompt": "Which of the following actions can cause a permanent magnet to LOSE its magnetism?",
+        "options": [
+          "Storing it with soft iron keepers",
+          "Heating it strongly or hammering it repeatedly",
+          "Keeping it inside a wooden box",
+          "Using it to attract paperclips"
+        ]
+      },
+      {
+        "q": 30,
+        "prompt": "Which component of air is essential for combustion (burning) to take place?",
+        "options": [
+          "Nitrogen",
+          "Oxygen",
+          "Carbon dioxide",
+          "Argon"
+        ]
+      },
+      {
+        "q": 31,
+        "prompt": "Collecting rainwater from rooftops and storing it underground to recharge groundwater is called:",
+        "options": [
+          "Evaporation",
+          "Rainwater harvesting",
+          "Transpiration",
+          "Desalination"
+        ]
+      },
+      {
+        "q": 32,
+        "prompt": "Which organisms are used in vermicomposting to convert kitchen waste into rich manure?",
+        "options": [
+          "Houseflies",
+          "Redworms (earthworms)",
+          "Termites",
+          "Mosquito larvae"
+        ]
+      },
+      {
+        "q": 33,
+        "prompt": "Which material among the following is biodegradable?",
+        "options": [
+          "Polythene bag",
+          "Glass bottle",
+          "Banana peel",
+          "Aluminium foil"
+        ]
+      },
+      {
+        "q": 34,
+        "prompt": "Which property explains why a steel spoon feels colder than a wooden spoon in the same room?",
+        "options": [
+          "Steel is a better conductor of heat and draws heat away from your hand faster",
+          "Steel is always at a lower temperature than the room",
+          "Wood generates its own heat",
+          "Steel reflects sound waves"
+        ]
+      },
+      {
+        "q": 35,
+        "prompt": "Which gas turns freshly prepared lime water milky?",
+        "options": [
+          "Oxygen",
+          "Nitrogen",
+          "Carbon dioxide",
+          "Hydrogen"
+        ]
+      },
+      {
+        "q": 36,
+        "prompt": "Why do mountaineers carry oxygen cylinders when climbing very high peaks like Mount Everest?",
+        "options": [
+          "Air becomes thinner at high altitudes, with much less oxygen available per breath",
+          "There is no nitrogen at high altitudes",
+          "Oxygen keeps their boots warm",
+          "Clouds block oxygen completely"
+        ]
+      },
+      {
+        "q": 37,
+        "prompt": "Which part of the skeleton protects the heart and lungs?",
+        "options": [
+          "Skull",
+          "Rib cage",
+          "Pelvic girdle",
+          "Femur"
+        ]
+      },
+      {
+        "q": 38,
+        "prompt": "Which of the following changes is reversible?",
+        "options": [
+          "Curdling of milk",
+          "Ripening of a mango",
+          "Stretching a rubber band",
+          "Rusting of iron"
+        ]
+      },
+      {
+        "q": 39,
+        "prompt": "When iron rims are fitted tightly onto wooden cart wheels, the iron rim is first heated so that it:",
+        "options": [
+          "Contracts and shrinks",
+          "Expands slightly to slip over the wheel, then contracts tightly on cooling",
+          "Melts into wood",
+          "Becomes non-magnetic"
+        ]
+      },
+      {
+        "q": 40,
+        "prompt": "Which of these is an abiotic (non-living) component of a habitat?",
+        "options": [
+          "Earthworm",
+          "Sunlight and temperature",
+          "Oak tree",
+          "Mushroom"
+        ]
+      },
+      {
+        "q": 41,
+        "prompt": "What is the function of the thick layer of fat (blubber) beneath the skin of polar bears and seals?",
+        "options": [
+          "Helps them fly",
+          "Insulates the body against extreme cold and stores energy",
+          "Helps them breathe underwater",
+          "Makes their fur white"
+        ]
+      },
+      {
+        "q": 42,
+        "prompt": "How does the size of a shadow change when an opaque object is moved CLOSER to a point light source?",
+        "options": [
+          "Shadow becomes smaller",
+          "Shadow becomes larger",
+          "Shadow disappears",
+          "Shadow turns green"
+        ]
+      },
+      {
+        "q": 43,
+        "prompt": "In an electric cell (dry battery), which terminal is marked with a metal cap?",
+        "options": [
+          "Positive (+) terminal",
+          "Negative (-) terminal",
+          "Neutral terminal",
+          "Earth terminal"
+        ]
+      },
+      {
+        "q": 44,
+        "prompt": "Which mineral is essential for forming hemoglobin in red blood cells to carry oxygen?",
+        "options": [
+          "Calcium",
+          "Iron",
+          "Iodine",
+          "Sodium"
+        ]
+      },
+      {
+        "q": 45,
+        "prompt": "Which aquatic animal does NOT have gills and must come to the water surface periodically to breathe air through blowholes?",
+        "options": [
+          "Goldfish",
+          "Shark",
+          "Dolphin",
+          "Tadpole"
+        ]
+      },
+      {
+        "q": 46,
+        "prompt": "You are given two identical-looking metal bars X and Y. One is a magnet and the other is plain unmagnetized iron. Using ONLY these two bars, how can you identify which one is the magnet?",
+        "options": [
+          "Weigh them in your hand",
+          "Touch the end of X to the middle of Y; if they strongly attract, X is the magnet (and Y is iron)",
+          "Drop both bars on the floor",
+          "Place both bars in cold water"
+        ]
+      },
+      {
+        "q": 47,
+        "prompt": "In a circuit with 1 cell and 2 identical bulbs connected in SERIES, Bulb 1 fuses (its filament breaks). What happens to Bulb 2?",
+        "options": [
+          "Bulb 2 glows twice as brightly",
+          "Bulb 2 goes out completely because the series circuit path is broken",
+          "Bulb 2 flickers slowly",
+          "Nothing happens to Bulb 2"
+        ]
+      },
+      {
+        "q": 48,
+        "prompt": "A student measures a pencil using a broken ruler whose zero mark is missing. One end aligns with 2.3 cm and the other end aligns with 16.8 cm. What is the true length of the pencil?",
+        "options": [
+          "14.5 cm",
+          "15.5 cm",
+          "16.8 cm",
+          "19.1 cm"
+        ]
+      },
+      {
+        "q": 49,
+        "prompt": "An inverted glass tumbler is pushed straight down into a bucket of water. Water does NOT rush in to fill the glass until the glass is tilted and bubbles escape. What does this demonstrate?",
+        "options": [
+          "Water cannot flow upward",
+          "Air occupies space and exerts pressure inside the seemingly empty glass",
+          "Glass repels water",
+          "Air dissolves instantly in water"
+        ]
+      },
+      {
+        "q": 50,
+        "prompt": "At 10:00 AM, a vertical pole casts a shadow pointing West. Where will the pole's shadow point at 4:00 PM on the same sunny day?",
+        "options": [
+          "Toward the West, shorter",
+          "Toward the East",
+          "Directly underneath the pole with zero length",
+          "Toward the North only"
+        ]
+      }
+    ],
+    "staticPdfUrl": "starter/nso-class-6-starter-mock-1.pdf",
+    "sourceNote": "Built-in original Olympiad Prep Studio practice mock (100% verified solutions).",
+    "isStarter": true,
+    "createdAt": "2026-12-05T00:00:00.000Z"
+  }
+]
